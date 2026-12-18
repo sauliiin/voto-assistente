@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
-import { PEDIDOS } from '../dominio/cabecalho';
 import { valorDe } from '../servicos/mensagens';
 import { VotoStore } from '../servicos/voto.store';
 
@@ -64,6 +63,5 @@ export class SecaoProcesso {
     { rotulo: 'Protocolo', valor: this.store.processo() },
     { rotulo: 'Solicitante', valor: this.store.interessado() },
     { rotulo: 'Assunto no voto', valor: this.store.assunto() },
-    { rotulo: 'Pedido', valor: PEDIDOS.find((p) => p.valor === this.store.pedido())?.rotulo ?? '' },
   ]);
 }
