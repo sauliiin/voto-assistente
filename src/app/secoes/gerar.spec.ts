@@ -10,6 +10,7 @@ describe('nomeDoArquivo', () => {
     expect(nomeDoArquivo(' 01.123456.25.17 ')).toBe('voto-01.123456.25.17.docx');
     expect(nomeDoArquivo('01/2026 (cópia)')).toBe('voto-01-2026-cópia.docx');
     expect(nomeDoArquivo('')).toBe('voto-sem-processo.docx');
+    expect(nomeDoArquivo('31.00000000/2026-00 - DIRF-VN')).toBe('voto-31.00000000-2026-00.docx');
   });
 });
 

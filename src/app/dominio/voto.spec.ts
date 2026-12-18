@@ -169,7 +169,7 @@ describe('dados do template e pendências', () => {
       autos: AUTOS.map((a) => ({ ...a, cancelar: false })),
     });
     expect(faltas).toEqual([
-      'Informe o número do processo.',
+      'Falta o protocolo nos dados do processo.',
       'Inclua os argumentos da defesa.',
       'O dispositivo não combina com a admissibilidade da defesa.',
       'Marque os autos cancelados.',

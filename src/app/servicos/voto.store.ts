@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { Pedido, assuntoDoVoto, lerCabecalho } from '../dominio/cabecalho';
 import { DataIso, ehDataIso, hoje } from '../dominio/datas';
 import {
   RespostasLegitimidade,
@@ -65,7 +66,6 @@ interface Calendario {
 export const MARCADOR = 'XXXXXX';
 const MIN_JUSTIFICATIVA = 15;
 const CHAVES = {
-  relator: 'voto-assistente:relator',
   junta: 'voto-assistente:junta',
   dias: 'voto-assistente:dias',
 };
@@ -95,7 +95,7 @@ export function ocultarTrechos(texto: string, trechos: string[]): string {
 }
 
 /**
- * Estado do formulário. Só o nome do relator, a junta e os dias sem expediente marcados ficam no
+ * Estado do formulário. Só a junta e os dias sem expediente marcados ficam no
  * navegador (localStorage); defesa, considerações e autos ficam só na memória da página.
  */
 @Injectable({ providedIn: 'root' })
@@ -103,13 +103,24 @@ export class VotoStore {
   private readonly http = inject(HttpClient);
   private proximoId = 1;
 
-  readonly processo = signal('');
-  readonly interessado = signal('');
-  readonly assunto = signal('');
+  /** Relator, protocolo, solicitante e assunto, colados de uma vez. */
+  readonly dadosDoProcesso = signal('');
+  readonly cabecalho = computed(() => lerCabecalho(this.dadosDoProcesso()));
+  readonly processo = computed(() => this.cabecalho().processo);
+  readonly interessado = computed(() => this.cabecalho().interessado);
+  readonly relator = computed(() => this.cabecalho().relator);
+  /** Lido do assunto; o relator pode trocar. Separa os precedentes de prazo dos de cancelamento. */
+  readonly pedido = linkedSignal<Pedido | null>(() => this.cabecalho().pedido);
   readonly junta = signal(lerLocal(CHAVES.junta, ''));
-  readonly relator = signal(lerLocal(CHAVES.relator, ''));
 
   readonly autos = signal<AutoEditavel[]>([]);
+  readonly assunto = computed(() =>
+    assuntoDoVoto(
+      this.cabecalho(),
+      this.pedido(),
+      this.autos().map((a) => a.numero),
+    ),
+  );
   readonly consideracoes = signal('');
   readonly trechos = signal<TrechoEmRevisao[]>([]);
   readonly defesa = signal('');
@@ -264,7 +275,6 @@ export class VotoStore {
   });
 
   constructor() {
-    effect(() => gravarLocal(CHAVES.relator, this.relator()));
     effect(() => gravarLocal(CHAVES.junta, this.junta()));
     effect(() => gravarLocal(CHAVES.dias, this.diasMarcados()));
     // Dispositivo que deixou de combinar com a admissibilidade volta a ficar em aberto.

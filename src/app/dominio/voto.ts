@@ -175,8 +175,8 @@ export function fraseDispositivo(
 export function pendencias(e: EntradaDoVoto): string[] {
   const faltas: string[] = [];
   const motivos = motivosDoNaoConhecimento(e.prazo, e.legitimidade);
-  if (!e.processo.trim()) faltas.push('Informe o número do processo.');
-  if (!e.interessado.trim()) faltas.push('Informe o interessado.');
+  if (!e.processo.trim()) faltas.push('Falta o protocolo nos dados do processo.');
+  if (!e.interessado.trim()) faltas.push('Falta o solicitante nos dados do processo.');
   if (e.autos.length === 0) faltas.push('Inclua ao menos um auto.');
   if (e.autos.some((a) => !a.numero.trim() || !a.infracao.trim()))
     faltas.push('Cada auto precisa de número e infração.');
@@ -191,7 +191,7 @@ export function pendencias(e: EntradaDoVoto): string[] {
   if (exigeCancelados && !e.autos.some((a) => a.cancelar))
     faltas.push('Marque os autos cancelados.');
   if (!e.junta.trim()) faltas.push('Informe a junta.');
-  if (!e.relator.trim()) faltas.push('Informe o nome do relator.');
+  if (!e.relator.trim()) faltas.push('Falta o relator nos dados do processo.');
   return faltas;
 }
 

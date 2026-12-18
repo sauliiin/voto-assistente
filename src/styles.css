@@ -371,6 +371,10 @@ a {
   color: var(--ink-2);
 }
 
+.campo.junta {
+  max-width: 160px;
+}
+
 .campo.largo {
   grid-column: 1 / -1;
 }
@@ -573,6 +577,34 @@ legend {
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2);
+}
+
+.lido {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--s-1) var(--s-4);
+  margin: 0;
+  font-size: 14px;
+}
+
+.lido dt {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.lido dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .lido {
+    grid-template-columns: 1fr;
+  }
+
+  .lido dd {
+    margin-bottom: var(--s-2);
+  }
 }
 
 .memoria {

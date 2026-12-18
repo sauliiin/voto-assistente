@@ -163,9 +163,12 @@ describe('VotoStore', () => {
   });
 
   it('com tudo preenchido, monta os dados do template', () => {
-    store.processo.set('01.000001.26.01');
-    store.interessado.set('Empresa Exemplo Ltda.');
-    store.relator.set('Relator Exemplo');
+    store.dadosDoProcesso.set(
+      'Relator(a): Relator Exemplo\nProtocolo n°: 31.00000001/2026-94 - DIRF-VN\n' +
+        'Solicitante: Empresa Exemplo Ltda.\nAssunto: Prazo para o(s) auto(s) n° 20260000002AN',
+    );
+    expect(store.pedido()).toBe('prazo');
+    store.pedido.set('ambos');
     store.junta.set('II');
     store.adicionarAuto('auto.pdf', AUTO);
     store.ciencia.set('2026-04-06');
@@ -175,10 +178,13 @@ describe('VotoStore', () => {
     store.dispositivo.set('indefiro');
     expect(store.pendencias()).toEqual([]);
     expect(store.dadosDoTemplate()).toMatchObject({
-      processo: '01.000001.26.01',
+      processo: '31.00000001/2026-94 - DIRF-VN',
+      interessado: 'Empresa Exemplo Ltda.',
+      relator: 'Relator Exemplo',
+      assunto: 'Cancelamento e prazo para o auto nº 20260000002AN.',
       dispositivo: 'Pelo exposto, CONHEÇO DA DEFESA e INDEFIRO o pedido.',
     });
     TestBed.tick();
-    expect(localStorage.getItem('voto-assistente:relator')).toBe('"Relator Exemplo"');
+    expect(localStorage.getItem('voto-assistente:junta')).toBe('"II"');
   });
 });

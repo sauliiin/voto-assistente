@@ -18,14 +18,14 @@ relator**. A tempestividade é calculada em código, com memória de cálculo, e
 
 | Seção | O que acontece |
 | --- | --- |
-| 1. Processo | Número, interessado, assunto, junta e relator (os dois últimos ficam guardados no navegador) |
+| 1. Dados do processo | Relator, protocolo, solicitante e assunto colados de uma vez, como aparecem no sistema; o site separa cada campo, reconhece o pedido (cancelamento, prazo ou os dois, que o relator pode trocar) e escreve o assunto com vírgulas, "e" e ponto final |
 | 2. Autos | O PDF de cada auto (SIF novo ou legado) é lido pela API: número, infração, dispositivo, lei, local, data da constatação e prazo de defesa impresso. Tudo editável; dá para incluir auto sem PDF |
 | 3. Considerações fiscais | Digitadas, coladas ou extraídas do PDF do Relatório de Vistoria. O nome do fiscal vira `XXXXXX`; a IA sugere trechos do denunciante e de servidores, e o relator aceita, corrige ou descarta cada um |
 | 4. Defesa | Texto colado e/ou PDF lido no navegador, com OCR nas páginas digitalizadas. A IA lista os argumentos; a lista é editável e reordenável |
 | 5. Admissibilidade | Tempestividade calculada em código, com memória de cálculo por auto, e as perguntas encadeadas de legitimidade e representação |
 | 6. Precedentes | Decisões do [acervo público das Juntas](https://github.com/sauliiin/jurisprudencia-juntas) com as palavras da infração, só para consulta |
 | 7. Mérito e dispositivo | Só as opções coerentes com a admissibilidade; autos cancelados marcados um a um |
-| 8. Voto | Lista do que falta e o botão "Baixar voto (.docx)", gerado no navegador |
+| 8. Voto | Junta, lista do que falta e o botão "Baixar voto (.docx)", gerado no navegador |
 
 <table>
   <tr>
@@ -79,7 +79,7 @@ flowchart LR
 - O nome do fiscal nunca entra no voto: a frase sai sempre "após ação realizada pelo(a) fiscal XXXXXX". A API
   não devolve o nome do autuado lido do auto.
 - Dados do denunciante não somem em silêncio: cada trecho sugerido aparece para o relator, que decide.
-- Nada do formulário é guardado. Só a junta, o nome do relator e os dias sem expediente marcados ficam no
+- Nada do formulário é guardado. Só a junta e os dias sem expediente marcados ficam no
   `localStorage` do navegador.
 
 ## Tempestividade
@@ -122,7 +122,8 @@ Word sem apagar os marcadores:
 
 | Marcador | Conteúdo |
 | --- | --- |
-| `{processo}` `{interessado}` `{assunto}` `{junta}` `{relator}` | Seção 1 (assunto em branco vira "Cancelamento do auto nº …") |
+| `{processo}` `{interessado}` `{assunto}` `{relator}` | Seção 1 (sem assunto colado, vira "Cancelamento do auto nº …") |
+| `{junta}` | Seção 8, guardada no navegador |
 | `{local}` `{dataLavratura}` | Local e data da constatação dos autos |
 | `{#autos}{romano} - {numero} - {infracao}{/autos}` | Um parágrafo por auto: "I - 20260012345AI - …" |
 | `{#consideracoes}{texto}{/consideracoes}` | Um parágrafo por parágrafo das considerações |
