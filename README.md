@@ -79,8 +79,7 @@ flowchart LR
 - O nome do fiscal nunca entra no voto: a frase sai sempre "após ação realizada pelo(a) fiscal XXXXXX". A API
   não devolve o nome do autuado lido do auto.
 - Dados do denunciante não somem em silêncio: cada trecho sugerido aparece para o relator, que decide.
-- Nada do formulário é guardado. Só a junta e os dias sem expediente marcados ficam no
-  `localStorage` do navegador.
+- Nada do formulário é guardado. Só a junta fica no `localStorage` do navegador.
 
 ## Tempestividade
 
@@ -111,8 +110,8 @@ Os dois arquivos ficam em [`public/assets/`](public/assets/) e são lidos quando
 
 - [`calendario_pbh.json`](public/assets/calendario_pbh.json): feriados nacionais, os municipais de Belo
   Horizonte e o Carnaval, de 2024 a 2027, no formato `{ "data": "2026-04-21", "descricao": "Tiradentes" }`.
-  Pontos facultativos mudam a cada ano: o relator marca esses dias no próprio site (seção 5), e eles ficam no
-  navegador.
+  Pontos facultativos mudam a cada ano e não entram na conta: quando um deles mudar o vencimento, o relator
+  corrige o resultado da tempestividade com justificativa.
 
 ## O modelo do voto
 
@@ -153,7 +152,7 @@ O endereço da API fica em [`src/environments/`](src/environments/).
 
 55 testes unitários cobrem:
 
-- a tempestividade: vencimento em fim de semana, feriado emendado, virada de ano, dia marcado pelo relator,
+- a tempestividade: vencimento em fim de semana, feriado emendado, virada de ano,
   autos com prazos diferentes e prazo impresso diferente da tabela;
 - a legitimidade: as três perguntas encadeadas, inclusive limpar as respostas seguintes quando uma muda;
 - o texto do voto: singular e plural, deferimento parcial, não conhecimento por mais de um motivo;

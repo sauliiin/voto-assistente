@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
-import { DataIso, ehDataIso, formatarData } from '../dominio/datas';
+import { ehDataIso } from '../dominio/datas';
 import {
   PERGUNTAS,
   RespostasLegitimidade,
@@ -134,34 +134,6 @@ const SITUACOES: Record<SituacaoLegitimidade, { texto: string; classe: string }>
         </fieldset>
       }
 
-      <details class="item">
-        <summary>Dias sem expediente marcados por você ({{ store.diasMarcados().length }})</summary>
-        <p class="ajuda">
-          Feriados nacionais, municipais e Carnaval já estão no calendário. Marque aqui pontos
-          facultativos e outros dias sem expediente; eles ficam guardados neste navegador.
-        </p>
-        <form
-          class="botoes"
-          (submit)="marcarDia($event, dia.value, motivo.value); dia.value = ''; motivo.value = ''"
-        >
-          <label class="visualmente-oculto" for="dia-marcado">Data</label>
-          <input #dia id="dia-marcado" type="date" />
-          <label class="visualmente-oculto" for="motivo-dia">Motivo</label>
-          <input #motivo id="motivo-dia" type="text" placeholder="Ponto facultativo" />
-          <button type="submit" class="botao pequeno">Marcar</button>
-        </form>
-        <ul class="lista">
-          @for (d of store.diasMarcados(); track d.data) {
-            <li class="item-cabecalho">
-              <span>{{ formatar(d.data) }} · {{ d.descricao }}</span>
-              <button type="button" class="botao pequeno" (click)="desmarcarDia(d.data)">
-                Remover
-              </button>
-            </li>
-          }
-        </ul>
-      </details>
-
       <h3>Legitimidade e representação</h3>
       @for (chave of perguntasMostradas(); track chave; let i = $index) {
         <fieldset>
@@ -210,7 +182,6 @@ export class SecaoAdmissibilidade {
   protected readonly store = inject(VotoStore);
   protected readonly perguntas = PERGUNTAS;
   protected readonly valor = valorDe;
-  protected readonly formatar = formatarData;
 
   protected readonly perguntasMostradas = computed(() =>
     CHAVES.slice(0, perguntasVisiveis(this.store.respostas())),
@@ -234,20 +205,5 @@ export class SecaoAdmissibilidade {
 
   protected responder(chave: keyof RespostasLegitimidade, valor: boolean): void {
     this.store.respostas.update((r) => responder(r, chave, valor));
-  }
-
-  protected marcarDia(evento: Event, data: DataIso, descricao: string): void {
-    evento.preventDefault();
-    if (!ehDataIso(data)) return;
-    this.store.diasMarcados.update((dias) =>
-      [
-        ...dias.filter((d) => d.data !== data),
-        { data, descricao: descricao.trim() || 'sem expediente' },
-      ].sort((a, b) => a.data.localeCompare(b.data)),
-    );
-  }
-
-  protected desmarcarDia(data: DataIso): void {
-    this.store.diasMarcados.update((dias) => dias.filter((d) => d.data !== data));
   }
 }

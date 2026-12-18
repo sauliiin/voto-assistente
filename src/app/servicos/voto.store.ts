@@ -48,11 +48,6 @@ export interface ArgumentoEditavel {
   tipo: TipoArgumento | 'manual';
 }
 
-export interface DiaMarcado {
-  data: DataIso;
-  descricao: string;
-}
-
 export interface CorrecaoDoPrazo {
   ativa: boolean;
   tempestiva: boolean;
@@ -67,7 +62,6 @@ export const MARCADOR = 'XXXXXX';
 const MIN_JUSTIFICATIVA = 15;
 const CHAVES = {
   junta: 'voto-assistente:junta',
-  dias: 'voto-assistente:dias',
 };
 
 function lerLocal<T>(chave: string, padrao: T): T {
@@ -95,7 +89,7 @@ export function ocultarTrechos(texto: string, trechos: string[]): string {
 }
 
 /**
- * Estado do formulário. Só a junta e os dias sem expediente marcados ficam no
+ * Estado do formulário. Só a junta fica no
  * navegador (localStorage); defesa, considerações e autos ficam só na memória da página.
  */
 @Injectable({ providedIn: 'root' })
@@ -140,12 +134,10 @@ export class VotoStore {
 
   readonly tabelaDePrazos = signal<TabelaDePrazos | null>(null);
   readonly calendario = signal<Calendario>({ dias: [] });
-  readonly diasMarcados = signal<DiaMarcado[]>(lerLocal(CHAVES.dias, []));
 
   readonly semExpediente = computed(() => {
     const dias = new Map<string, string>();
     for (const d of this.calendario().dias) dias.set(d.data, d.descricao);
-    for (const d of this.diasMarcados()) dias.set(d.data, d.descricao || 'marcado pelo relator');
     return (data: DataIso) => dias.get(data);
   });
 
@@ -276,7 +268,6 @@ export class VotoStore {
 
   constructor() {
     effect(() => gravarLocal(CHAVES.junta, this.junta()));
-    effect(() => gravarLocal(CHAVES.dias, this.diasMarcados()));
     // Dispositivo que deixou de combinar com a admissibilidade volta a ficar em aberto.
     effect(() => {
       const atual = this.dispositivo();

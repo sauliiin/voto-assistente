@@ -66,16 +66,6 @@ describe('VotoStore', () => {
     expect(prazo?.prazo?.dias).toBe(15);
   });
 
-  it('usa um dia marcado pelo relator e o guarda no navegador', () => {
-    store.adicionarAuto('auto.pdf', AUTO);
-    store.diasMarcados.set([{ data: '2026-04-22', descricao: 'ponto facultativo' }]);
-    store.ciencia.set('2026-04-06');
-    store.protocolo.set('2026-04-23');
-    expect(store.prazo()?.vencimento).toBe('2026-04-23');
-    TestBed.tick();
-    expect(JSON.parse(localStorage.getItem('voto-assistente:dias') ?? '[]')).toHaveLength(1);
-  });
-
   it('sem datas, não conclui; com a correção, exige justificativa', () => {
     store.adicionarAuto('auto.pdf', AUTO);
     expect(store.prazo()).toBeNull();
