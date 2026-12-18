@@ -40,29 +40,6 @@ Assunto: Cancelamento do(s) auto(s) n° 20260000000AN`;
             </dd>
           }
         </dl>
-        <fieldset>
-          <legend>Pedido</legend>
-          @for (p of pedidos; track p.valor) {
-            <label class="opcao">
-              <input
-                type="radio"
-                name="pedido"
-                [checked]="store.pedido() === p.valor"
-                (change)="store.pedido.set(p.valor)"
-              />
-              {{ p.rotulo }}
-            </label>
-          }
-        </fieldset>
-        <p class="ajuda">
-          @if (store.pedido()) {
-            O pedido separa os precedentes de cancelamento dos de prazo na análise do mérito.
-            Vírgulas, "e" e ponto final do assunto são postos automaticamente.
-          } @else {
-            Pedido não identificado no assunto: escolha acima para o mérito usar os precedentes
-            certos.
-          }
-        </p>
       }
     </section>
   `,
@@ -71,12 +48,12 @@ export class SecaoProcesso {
   protected readonly store = inject(VotoStore);
   protected readonly valor = valorDe;
   protected readonly exemplo = EXEMPLO;
-  protected readonly pedidos = PEDIDOS;
 
   protected readonly campos = computed(() => [
     { rotulo: 'Relator(a)', valor: this.store.relator() },
     { rotulo: 'Protocolo', valor: this.store.processo() },
     { rotulo: 'Solicitante', valor: this.store.interessado() },
     { rotulo: 'Assunto no voto', valor: this.store.assunto() },
+    { rotulo: 'Pedido', valor: PEDIDOS.find((p) => p.valor === this.store.pedido())?.rotulo ?? '' },
   ]);
 }

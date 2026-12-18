@@ -18,7 +18,7 @@ relator**. A tempestividade é calculada em código, com memória de cálculo, e
 
 | Seção | O que acontece |
 | --- | --- |
-| 1. Dados do processo | Relator, protocolo, solicitante e assunto colados de uma vez, como aparecem no sistema; o site separa cada campo, reconhece o pedido (cancelamento, prazo ou os dois, que o relator pode trocar) e escreve o assunto com vírgulas, "e" e ponto final |
+| 1. Dados do processo | Relator, protocolo, solicitante e assunto colados de uma vez, como aparecem no sistema; o site separa cada campo, reconhece no assunto o pedido (cancelamento, prazo ou os dois) e escreve o assunto com vírgulas, "e" e ponto final |
 | 2. Autos | O PDF de cada auto (SIF novo ou legado) é lido pela API: número, infração, dispositivo, lei, local, data da constatação e prazo de defesa impresso. Tudo editável; dá para incluir auto sem PDF |
 | 3. Considerações fiscais | Digitadas, coladas ou extraídas do PDF do Relatório de Vistoria. O nome do fiscal vira `XXXXXX`; a IA sugere trechos do denunciante e de servidores, e o relator aceita, corrige ou descarta cada um |
 | 4. Defesa | Texto colado e/ou PDF lido no navegador, com OCR nas páginas digitalizadas. A IA lista os argumentos; a lista é editável e reordenável |

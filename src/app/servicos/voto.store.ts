@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, effect, inject, linkedSignal, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import { Pedido, assuntoDoVoto, lerCabecalho } from '../dominio/cabecalho';
+import { assuntoDoVoto, lerCabecalho } from '../dominio/cabecalho';
 import { DataIso, ehDataIso, hoje } from '../dominio/datas';
 import {
   RespostasLegitimidade,
@@ -109,8 +109,8 @@ export class VotoStore {
   readonly processo = computed(() => this.cabecalho().processo);
   readonly interessado = computed(() => this.cabecalho().interessado);
   readonly relator = computed(() => this.cabecalho().relator);
-  /** Lido do assunto; o relator pode trocar. Separa os precedentes de prazo dos de cancelamento. */
-  readonly pedido = linkedSignal<Pedido | null>(() => this.cabecalho().pedido);
+  /** Lido do assunto colado. Separa os precedentes de prazo dos de cancelamento. */
+  readonly pedido = computed(() => this.cabecalho().pedido);
   readonly junta = signal(lerLocal(CHAVES.junta, ''));
 
   readonly autos = signal<AutoEditavel[]>([]);

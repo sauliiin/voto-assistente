@@ -165,10 +165,9 @@ describe('VotoStore', () => {
   it('com tudo preenchido, monta os dados do template', () => {
     store.dadosDoProcesso.set(
       'Relator(a): Relator Exemplo\nProtocolo n°: 31.00000001/2026-94 - DIRF-VN\n' +
-        'Solicitante: Empresa Exemplo Ltda.\nAssunto: Prazo para o(s) auto(s) n° 20260000002AN',
+        'Solicitante: Empresa Exemplo Ltda.\nAssunto: Cancelamento e prazo do(s) auto(s) n° 20260000002AN',
     );
-    expect(store.pedido()).toBe('prazo');
-    store.pedido.set('ambos');
+    expect(store.pedido()).toBe('ambos');
     store.junta.set('II');
     store.adicionarAuto('auto.pdf', AUTO);
     store.ciencia.set('2026-04-06');
