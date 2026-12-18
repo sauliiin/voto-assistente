@@ -106,7 +106,7 @@ Os dois arquivos ficam em [`public/assets/`](public/assets/) e são lidos quando
 
   ```json
   { "padrao": { "dias": 15, "base": "Decreto 16.881/18, art. 4º" },
-    "leis": { "LEI 8616/03": { "dias": 45, "base": "Código de Posturas (Lei 8.616/03)" } } }
+    "leis": { "LEI 8616/03": { "dias": 45, "base": "Código de Posturas, Lei 8.616/03" } } }
   ```
 
 - [`calendario_pbh.json`](public/assets/calendario_pbh.json): feriados nacionais, os municipais de Belo

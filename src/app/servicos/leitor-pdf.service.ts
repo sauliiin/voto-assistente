@@ -65,7 +65,9 @@ export class LeitorPdf {
   }
 
   private async criarOcr(aoProgredir: (fracao: number) => void) {
-    const { createWorker } = await import('tesseract.js');
+    // tesseract.js é CommonJS: no build de produção, as funções ficam em `default`.
+    const modulo = await import('tesseract.js');
+    const { createWorker } = modulo.default ?? modulo;
     return createWorker('por', undefined, {
       logger: (m: { status: string; progress: number }) => {
         if (m.status === 'recognizing text') {

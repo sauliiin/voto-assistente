@@ -18,7 +18,7 @@ const semExpediente = (data: string): string | undefined => FERIADOS[data];
 
 const TABELA: TabelaDePrazos = {
   padrao: { dias: 15, base: 'Decreto 16.881/18, art. 4º' },
-  leis: { 'LEI 8616/03': { dias: 45, base: 'Código de Posturas (Lei 8.616/03)' } },
+  leis: { 'LEI 8616/03': { dias: 45, base: 'Código de Posturas, Lei 8.616/03' } },
 };
 
 describe('datas', () => {

@@ -1,12 +1,33 @@
 {
   "observacao": "Prazo de defesa em 1ª instância por lei da autuação, conforme a prática das Juntas (Vade Mecum, Capítulo VI, item 1.1). Vale o prazo impresso no auto quando ele existe; esta tabela entra quando o auto não foi lido ou não traz o prazo.",
-  "padrao": { "dias": 15, "base": "Decreto 16.881/18, art. 4º" },
+  "padrao": {
+    "dias": 15,
+    "base": "Decreto 16.881/18, art. 4º"
+  },
   "leis": {
-    "LEI 8616/03": { "dias": 45, "base": "Código de Posturas (Lei 8.616/03)" },
-    "LEI 10534/12": { "dias": 15, "base": "Decreto 16.881/18, art. 4º (Limpeza Urbana, Lei 10.534/12)" },
-    "LEI 4253/85": { "dias": 15, "base": "Decreto 16.881/18, art. 4º (legislação ambiental, Lei 4.253/85)" },
-    "LEI 9505/08": { "dias": 15, "base": "Decreto 16.881/18, art. 4º (poluição sonora, Lei 9.505/08)" },
-    "LEI 9725/09": { "dias": 15, "base": "Decreto 16.881/18, art. 4º (Código de Edificações, Lei 9.725/09)" },
-    "LEI 11181/19": { "dias": 15, "base": "Decreto 16.881/18, art. 4º (Plano Diretor, Lei 11.181/19)" }
+    "LEI 8616/03": {
+      "dias": 45,
+      "base": "Código de Posturas, Lei 8.616/03"
+    },
+    "LEI 10534/12": {
+      "dias": 15,
+      "base": "Decreto 16.881/18, art. 4º; Limpeza Urbana, Lei 10.534/12"
+    },
+    "LEI 4253/85": {
+      "dias": 15,
+      "base": "Decreto 16.881/18, art. 4º; legislação ambiental, Lei 4.253/85"
+    },
+    "LEI 9505/08": {
+      "dias": 15,
+      "base": "Decreto 16.881/18, art. 4º; poluição sonora, Lei 9.505/08"
+    },
+    "LEI 9725/09": {
+      "dias": 15,
+      "base": "Decreto 16.881/18, art. 4º; Código de Edificações, Lei 9.725/09"
+    },
+    "LEI 11181/19": {
+      "dias": 15,
+      "base": "Decreto 16.881/18, art. 4º; Plano Diretor, Lei 11.181/19"
+    }
   }
 }
