@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 
 import { mascarar } from '../dominio/mascara';
 import { ApiRelator, MotivoOcultar } from '../servicos/api-relator.service';
-import { arquivosDe, mensagemDeErro, valorDe } from '../servicos/mensagens';
+import { mensagemDeErro, valorDe } from '../servicos/mensagens';
 import { MARCADOR, TrechoEmRevisao, VotoStore } from '../servicos/voto.store';
 
 export const MAX_CONSIDERACOES = 10_000;
@@ -22,42 +22,18 @@ const MOTIVOS: Record<MotivoOcultar, string> = {
         <span class="numero" aria-hidden="true">3</span>
         <h2 id="titulo-consideracoes">Considerações fiscais</h2>
       </header>
-      <p class="ajuda">
-        Digite, cole ou extraia do PDF do Relatório de Vistoria. Nomes de fiscais e servidores viram
-        {{ marcador }}; os dados do denunciante são ocultados depois que você confere cada trecho.
-      </p>
-      <div class="botoes">
-        <label class="botao botao-arquivo">
-          <input
-            type="file"
-            accept="application/pdf"
-            [disabled]="ocupado()"
-            (change)="lerRelatorio($event)"
-          />
-          {{
-            ocupado() === 'pdf' ? 'Lendo o relatório…' : 'Extrair do Relatório de Vistoria (PDF)'
-          }}
-        </label>
-        <button
-          type="button"
-          class="botao"
-          [disabled]="!!ocupado() || !store.consideracoes().trim() || grandeDemais()"
-          (click)="sugerir()"
-        >
-          {{ ocupado() === 'ia' ? 'Procurando…' : 'Procurar dados a ocultar (IA)' }}
-        </button>
-      </div>
       <label class="campo">
-        Texto das considerações
-        <textarea
-          rows="8"
-          [value]="store.consideracoes()"
-          (input)="store.consideracoes.set(valor($event))"
-        ></textarea>
+        Cole as considerações fiscais
+        <textarea rows="8" [value]="store.consideracoes()" (input)="digitar($event)"></textarea>
       </label>
-      <p class="ajuda" [class.aviso]="grandeDemais()" [class.erro]="grandeDemais()">
-        {{ store.consideracoes().length }} de {{ limite }} caracteres.
-      </p>
+      @if (grandeDemais()) {
+        <p class="aviso erro">
+          {{ store.consideracoes().length }} de {{ limite }} caracteres: encurte o texto.
+        </p>
+      }
+      @if (procurando()) {
+        <p class="ajuda" role="status">Procurando dados do denunciante e de servidores…</p>
+      }
       @for (aviso of avisos(); track $index) {
         <p class="aviso atencao">{{ aviso }}</p>
       }
@@ -154,7 +130,7 @@ export class SecaoConsideracoes {
   protected readonly motivos = MOTIVOS;
   protected readonly limite = MAX_CONSIDERACOES;
   protected readonly valor = valorDe;
-  protected readonly ocupado = signal<'pdf' | 'ia' | null>(null);
+  protected readonly procurando = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly avisos = signal<string[]>([]);
 
@@ -169,31 +145,22 @@ export class SecaoConsideracoes {
     return this.store.consideracoes().includes(t.trecho);
   }
 
-  protected async lerRelatorio(evento: Event): Promise<void> {
-    const [arquivo] = arquivosDe(evento);
-    if (!arquivo) return;
-    this.iniciar('pdf');
-    try {
-      const lido = await this.api.lerRelatorioDeVistoria(arquivo);
-      if (!lido.reconhecido || !lido.consideracoes_fiscais.trim()) {
-        this.avisos.set([
-          'Não encontrei a seção "Considerações Fiscais" neste PDF. Cole o texto à mão.',
-        ]);
-        return;
-      }
-      this.store.consideracoes.set(mascarar(lido.consideracoes_fiscais));
-      this.store.sugerirTrechos(lido.trechos_sugeridos);
-      this.avisos.set(this.conferirAutos(lido.autos_lavrados));
-    } catch (erro) {
-      this.erro.set(mensagemDeErro(erro));
-    } finally {
-      this.ocupado.set(null);
+  /**
+   * Ao colar, CPF, telefone e e-mail viram marcadores aqui mesmo e o texto vai à IA, que só sugere
+   * os trechos a ocultar; o relator decide cada um.
+   */
+  protected digitar(evento: Event): void {
+    this.store.consideracoes.set(valorDe(evento));
+    const colado = evento instanceof InputEvent && evento.inputType === 'insertFromPaste';
+    if (colado && this.store.consideracoes().trim() && !this.grandeDemais()) {
+      void this.sugerir();
     }
   }
 
-  /** CPF, telefone e e-mail viram marcadores aqui mesmo; o resto vai à IA, que só sugere. */
-  protected async sugerir(): Promise<void> {
-    this.iniciar('ia');
+  private async sugerir(): Promise<void> {
+    this.procurando.set(true);
+    this.erro.set(null);
+    this.avisos.set([]);
     const texto = mascarar(this.store.consideracoes());
     this.store.consideracoes.set(texto);
     try {
@@ -205,26 +172,12 @@ export class SecaoConsideracoes {
     } catch (erro) {
       this.erro.set(mensagemDeErro(erro));
     } finally {
-      this.ocupado.set(null);
+      this.procurando.set(false);
     }
   }
 
   protected incluirTrecho(evento: Event, trecho: string): void {
     evento.preventDefault();
     this.store.sugerirTrechos([{ trecho: trecho.trim(), motivo: 'denunciante' }]);
-  }
-
-  private iniciar(tarefa: 'pdf' | 'ia'): void {
-    this.ocupado.set(tarefa);
-    this.erro.set(null);
-    this.avisos.set([]);
-  }
-
-  private conferirAutos(lavrados: string[]): string[] {
-    const informados = new Set(this.store.autos().map((a) => a.numero.trim()));
-    const faltando = lavrados.filter((n) => !informados.has(n));
-    return faltando.length > 0 && informados.size > 0
-      ? [`O relatório cita autos que não estão na seção 2: ${faltando.join(', ')}.`]
-      : [];
   }
 }

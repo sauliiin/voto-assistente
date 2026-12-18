@@ -23,13 +23,6 @@ export interface TrechoOcultar {
   motivo: MotivoOcultar;
 }
 
-export interface RelatorioLido {
-  reconhecido: boolean;
-  consideracoes_fiscais: string;
-  autos_lavrados: string[];
-  trechos_sugeridos: TrechoOcultar[];
-}
-
 export interface RespostaAnonimizar {
   texto: string;
   ocultar: TrechoOcultar[];
@@ -112,10 +105,6 @@ export class ApiRelator {
 
   lerAuto(pdf: File): Promise<AutoLido> {
     return this.enviarPdf<AutoLido>('relator/auto', pdf);
-  }
-
-  lerRelatorioDeVistoria(pdf: File): Promise<RelatorioLido> {
-    return this.enviarPdf<RelatorioLido>('relator/relatorio-vistoria', pdf);
   }
 
   anonimizar(texto: string): Promise<RespostaAnonimizar> {

@@ -20,7 +20,7 @@ relator**. A tempestividade é calculada em código, com memória de cálculo, e
 | --- | --- |
 | 1. Dados do processo | Relator, protocolo, solicitante e assunto colados de uma vez, como aparecem no sistema; o site separa cada campo, reconhece no assunto o pedido (cancelamento, prazo ou os dois) e escreve o assunto com vírgulas, "e" e ponto final |
 | 2. Autos | O PDF de cada auto (SIF novo ou legado) é lido pela API: número, infração, dispositivo, lei, local, data da constatação e prazo de defesa impresso. Tudo editável; dá para incluir auto sem PDF |
-| 3. Considerações fiscais | Digitadas, coladas ou extraídas do PDF do Relatório de Vistoria. O nome do fiscal vira `XXXXXX`; a IA sugere trechos do denunciante e de servidores, e o relator aceita, corrige ou descarta cada um |
+| 3. Considerações fiscais | Coladas pelo relator. Ao colar, CPF, telefone e e-mail são mascarados no navegador e a IA sugere trechos do fiscal, de servidores e do denunciante; o relator aceita, corrige ou descarta cada um, e os aceitos viram `XXXXXX` |
 | 4. Defesa | Texto colado e/ou PDF lido no navegador, com OCR nas páginas digitalizadas. A IA lista os argumentos; a lista é editável e reordenável |
 | 5. Admissibilidade | Tempestividade calculada em código, com memória de cálculo por auto, e as perguntas encadeadas de legitimidade e representação |
 | 6. Precedentes | Decisões do [acervo público das Juntas](https://github.com/sauliiin/jurisprudencia-juntas) com as palavras da infração, só para consulta |
@@ -74,8 +74,8 @@ flowchart LR
 
 - O PDF da defesa é lido no navegador e não sai dele. Para o resumo vai só o texto, com CPF, CNPJ, telefone e
   e-mail já trocados por marcadores; a API mascara de novo antes do modelo.
-- Os PDFs do auto e do Relatório de Vistoria vão à API só para leitura: ficam em memória, com limite de
-  tamanho e de páginas, não são gravados e o conteúdo não vai para o log.
+- O PDF do auto vai à API só para leitura: fica em memória, com limite de tamanho e de páginas, não é gravado
+  e o conteúdo não vai para o log.
 - O nome do fiscal nunca entra no voto: a frase sai sempre "após ação realizada pelo(a) fiscal XXXXXX". A API
   não devolve o nome do autuado lido do auto.
 - Dados do denunciante não somem em silêncio: cada trecho sugerido aparece para o relator, que decide.
@@ -169,7 +169,7 @@ fictícios: [avaliação do relator assistente](https://github.com/sauliiin/juri
 
 ## Limitações
 
-- O leitor reconhece os PDFs do SIF (novo e legado) e o Relatório de Vistoria no formato atual. Outros
+- O leitor reconhece os PDFs do SIF (novo e legado). Outros
   formatos voltam com os campos vazios, para preencher à mão.
 - O OCR roda no navegador e pode errar em digitalizações ruins: o texto extraído aparece para conferência.
 - O calendário traz os feriados de 2024 a 2027; pontos facultativos dependem do decreto de cada ano.
