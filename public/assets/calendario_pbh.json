@@ -1,0 +1,305 @@
+{
+ "observacao": "Dias sem expediente na Prefeitura de Belo Horizonte: feriados nacionais, os municipais de Belo Horizonte (Assunção de Nossa Senhora, Imaculada Conceição e Corpus Christi) e o Carnaval. Os pontos facultativos mudam a cada ano: confira o decreto anual e marque no site os dias que faltarem.",
+ "dias": [
+  {
+   "data": "2024-01-01",
+   "descricao": "Confraternização Universal",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2024-02-12",
+   "descricao": "Carnaval (segunda-feira)",
+   "tipo": "ponto facultativo"
+  },
+  {
+   "data": "2024-02-13",
+   "descricao": "Carnaval (terça-feira)",
+   "tipo": "ponto facultativo"
+  },
+  {
+   "data": "2024-03-29",
+   "descricao": "Sexta-feira da Paixão",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2024-04-21",
+   "descricao": "Tiradentes",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2024-05-01",
+   "descricao": "Dia do Trabalho",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2024-05-30",
+   "descricao": "Corpus Christi",
+   "tipo": "feriado municipal"
+  },
+  {
+   "data": "2024-08-15",
+   "descricao": "Assunção de Nossa Senhora",
+   "tipo": "feriado municipal"
+  },
+  {
+   "data": "2024-09-07",
+   "descricao": "Independência do Brasil",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2024-10-12",
+   "descricao": "Nossa Senhora Aparecida",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2024-11-02",
+   "descricao": "Finados",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2024-11-15",
+   "descricao": "Proclamação da República",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2024-11-20",
+   "descricao": "Dia Nacional de Zumbi e da Consciência Negra",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2024-12-08",
+   "descricao": "Imaculada Conceição",
+   "tipo": "feriado municipal"
+  },
+  {
+   "data": "2024-12-25",
+   "descricao": "Natal",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2025-01-01",
+   "descricao": "Confraternização Universal",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2025-03-03",
+   "descricao": "Carnaval (segunda-feira)",
+   "tipo": "ponto facultativo"
+  },
+  {
+   "data": "2025-03-04",
+   "descricao": "Carnaval (terça-feira)",
+   "tipo": "ponto facultativo"
+  },
+  {
+   "data": "2025-04-18",
+   "descricao": "Sexta-feira da Paixão",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2025-04-21",
+   "descricao": "Tiradentes",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2025-05-01",
+   "descricao": "Dia do Trabalho",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2025-06-19",
+   "descricao": "Corpus Christi",
+   "tipo": "feriado municipal"
+  },
+  {
+   "data": "2025-08-15",
+   "descricao": "Assunção de Nossa Senhora",
+   "tipo": "feriado municipal"
+  },
+  {
+   "data": "2025-09-07",
+   "descricao": "Independência do Brasil",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2025-10-12",
+   "descricao": "Nossa Senhora Aparecida",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2025-11-02",
+   "descricao": "Finados",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2025-11-15",
+   "descricao": "Proclamação da República",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2025-11-20",
+   "descricao": "Dia Nacional de Zumbi e da Consciência Negra",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2025-12-08",
+   "descricao": "Imaculada Conceição",
+   "tipo": "feriado municipal"
+  },
+  {
+   "data": "2025-12-25",
+   "descricao": "Natal",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2026-01-01",
+   "descricao": "Confraternização Universal",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2026-02-16",
+   "descricao": "Carnaval (segunda-feira)",
+   "tipo": "ponto facultativo"
+  },
+  {
+   "data": "2026-02-17",
+   "descricao": "Carnaval (terça-feira)",
+   "tipo": "ponto facultativo"
+  },
+  {
+   "data": "2026-04-03",
+   "descricao": "Sexta-feira da Paixão",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2026-04-21",
+   "descricao": "Tiradentes",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2026-05-01",
+   "descricao": "Dia do Trabalho",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2026-06-04",
+   "descricao": "Corpus Christi",
+   "tipo": "feriado municipal"
+  },
+  {
+   "data": "2026-08-15",
+   "descricao": "Assunção de Nossa Senhora",
+   "tipo": "feriado municipal"
+  },
+  {
+   "data": "2026-09-07",
+   "descricao": "Independência do Brasil",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2026-10-12",
+   "descricao": "Nossa Senhora Aparecida",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2026-11-02",
+   "descricao": "Finados",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2026-11-15",
+   "descricao": "Proclamação da República",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2026-11-20",
+   "descricao": "Dia Nacional de Zumbi e da Consciência Negra",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2026-12-08",
+   "descricao": "Imaculada Conceição",
+   "tipo": "feriado municipal"
+  },
+  {
+   "data": "2026-12-25",
+   "descricao": "Natal",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2027-01-01",
+   "descricao": "Confraternização Universal",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2027-02-08",
+   "descricao": "Carnaval (segunda-feira)",
+   "tipo": "ponto facultativo"
+  },
+  {
+   "data": "2027-02-09",
+   "descricao": "Carnaval (terça-feira)",
+   "tipo": "ponto facultativo"
+  },
+  {
+   "data": "2027-03-26",
+   "descricao": "Sexta-feira da Paixão",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2027-04-21",
+   "descricao": "Tiradentes",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2027-05-01",
+   "descricao": "Dia do Trabalho",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2027-05-27",
+   "descricao": "Corpus Christi",
+   "tipo": "feriado municipal"
+  },
+  {
+   "data": "2027-08-15",
+   "descricao": "Assunção de Nossa Senhora",
+   "tipo": "feriado municipal"
+  },
+  {
+   "data": "2027-09-07",
+   "descricao": "Independência do Brasil",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2027-10-12",
+   "descricao": "Nossa Senhora Aparecida",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2027-11-02",
+   "descricao": "Finados",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2027-11-15",
+   "descricao": "Proclamação da República",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2027-11-20",
+   "descricao": "Dia Nacional de Zumbi e da Consciência Negra",
+   "tipo": "feriado nacional"
+  },
+  {
+   "data": "2027-12-08",
+   "descricao": "Imaculada Conceição",
+   "tipo": "feriado municipal"
+  },
+  {
+   "data": "2027-12-25",
+   "descricao": "Natal",
+   "tipo": "feriado nacional"
+  }
+ ]
+}

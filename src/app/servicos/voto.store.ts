@@ -1,0 +1,379 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+
+import { DataIso, ehDataIso, hoje } from '../dominio/datas';
+import {
+  RespostasLegitimidade,
+  SEM_RESPOSTAS,
+  admitePorLegitimidade,
+  situacaoDaDefesa,
+} from '../dominio/legitimidade';
+import { TabelaDePrazos, Tempestividade, avaliarTempestividade } from '../dominio/tempestividade';
+import {
+  ConclusaoPrazo,
+  EntradaDoVoto,
+  OpcaoDispositivo,
+  dadosDoTemplate,
+  opcoesDeDispositivo,
+  pendencias,
+} from '../dominio/voto';
+import { AutoLido, MotivoOcultar, TipoArgumento } from './api-relator.service';
+
+export interface AutoEditavel {
+  id: number;
+  arquivo: string;
+  reconhecido: boolean;
+  numero: string;
+  infracao: string;
+  dispositivo: string;
+  lei: string;
+  local: string;
+  dataLavratura: DataIso | '';
+  prazoDias: number | null;
+  cancelar: boolean;
+}
+
+export interface TrechoEmRevisao {
+  id: number;
+  trecho: string;
+  motivo: MotivoOcultar;
+  estado: 'pendente' | 'aceito' | 'descartado';
+}
+
+export interface ArgumentoEditavel {
+  id: number;
+  texto: string;
+  tipo: TipoArgumento | 'manual';
+}
+
+export interface DiaMarcado {
+  data: DataIso;
+  descricao: string;
+}
+
+export interface CorrecaoDoPrazo {
+  ativa: boolean;
+  tempestiva: boolean;
+  justificativa: string;
+}
+
+interface Calendario {
+  dias: { data: DataIso; descricao: string }[];
+}
+
+export const MARCADOR = 'XXXXXX';
+const MIN_JUSTIFICATIVA = 15;
+const CHAVES = {
+  relator: 'voto-assistente:relator',
+  junta: 'voto-assistente:junta',
+  dias: 'voto-assistente:dias',
+};
+
+function lerLocal<T>(chave: string, padrao: T): T {
+  try {
+    const valor = localStorage.getItem(chave);
+    return valor === null ? padrao : (JSON.parse(valor) as T);
+  } catch {
+    return padrao;
+  }
+}
+
+function gravarLocal(chave: string, valor: unknown): void {
+  try {
+    localStorage.setItem(chave, JSON.stringify(valor));
+  } catch {
+    // Sem armazenamento (navegação privada): vale só nesta página.
+  }
+}
+
+/** Troca cada trecho aceito pelo marcador, do mais longo para o mais curto. */
+export function ocultarTrechos(texto: string, trechos: string[]): string {
+  return [...new Set(trechos.filter((t) => t.trim()))]
+    .sort((a, b) => b.length - a.length)
+    .reduce((resultado, trecho) => resultado.split(trecho).join(MARCADOR), texto);
+}
+
+/**
+ * Estado do formulário. Só o nome do relator, a junta e os dias sem expediente marcados ficam no
+ * navegador (localStorage); defesa, considerações e autos ficam só na memória da página.
+ */
+@Injectable({ providedIn: 'root' })
+export class VotoStore {
+  private readonly http = inject(HttpClient);
+  private proximoId = 1;
+
+  readonly processo = signal('');
+  readonly interessado = signal('');
+  readonly assunto = signal('');
+  readonly junta = signal(lerLocal(CHAVES.junta, ''));
+  readonly relator = signal(lerLocal(CHAVES.relator, ''));
+
+  readonly autos = signal<AutoEditavel[]>([]);
+  readonly consideracoes = signal('');
+  readonly trechos = signal<TrechoEmRevisao[]>([]);
+  readonly defesa = signal('');
+  readonly defesaDoPdf = signal('');
+  readonly argumentos = signal<ArgumentoEditavel[]>([]);
+  readonly observacaoDoResumo = signal<string | null>(null);
+
+  readonly ciencia = signal<DataIso | ''>('');
+  readonly protocolo = signal<DataIso | ''>('');
+  readonly correcao = signal<CorrecaoDoPrazo>({
+    ativa: false,
+    tempestiva: true,
+    justificativa: '',
+  });
+  readonly respostas = signal<RespostasLegitimidade>(SEM_RESPOSTAS);
+  readonly dispositivo = signal<OpcaoDispositivo | null>(null);
+
+  readonly tabelaDePrazos = signal<TabelaDePrazos | null>(null);
+  readonly calendario = signal<Calendario>({ dias: [] });
+  readonly diasMarcados = signal<DiaMarcado[]>(lerLocal(CHAVES.dias, []));
+
+  readonly semExpediente = computed(() => {
+    const dias = new Map<string, string>();
+    for (const d of this.calendario().dias) dias.set(d.data, d.descricao);
+    for (const d of this.diasMarcados()) dias.set(d.data, d.descricao || 'marcado pelo relator');
+    return (data: DataIso) => dias.get(data);
+  });
+
+  readonly tempestividade = computed<Tempestividade | null>(() => {
+    const ciencia = this.ciencia();
+    const protocolo = this.protocolo();
+    const tabela = this.tabelaDePrazos();
+    if (!ehDataIso(ciencia) || !ehDataIso(protocolo) || !tabela || this.autos().length === 0) {
+      return null;
+    }
+    const autos = this.autos().map((a) => ({
+      numero: a.numero,
+      lei: a.lei,
+      prazoDias: a.prazoDias,
+    }));
+    return avaliarTempestividade(ciencia, protocolo, autos, tabela, this.semExpediente());
+  });
+
+  readonly justificativaValida = computed(
+    () => this.correcao().justificativa.trim().length >= MIN_JUSTIFICATIVA,
+  );
+
+  /** Conclusão sobre o prazo: a calculada ou, se o relator corrigiu, a dele (com justificativa). */
+  readonly prazo = computed<ConclusaoPrazo | null>(() => {
+    const t = this.tempestividade();
+    const correcao = this.correcao();
+    const ciencia = this.ciencia();
+    const protocolo = this.protocolo();
+    if (correcao.ativa) {
+      return this.justificativaValida()
+        ? {
+            tempestiva: correcao.tempestiva,
+            ciencia: ehDataIso(ciencia) ? ciencia : '',
+            protocolo: ehDataIso(protocolo) ? protocolo : '',
+            prazo: null,
+            vencimento: null,
+            justificativa: correcao.justificativa.trim(),
+          }
+        : null;
+    }
+    if (!t || t.tempestiva === null || !ehDataIso(ciencia) || !ehDataIso(protocolo)) {
+      return null;
+    }
+    const prazos = new Set(t.porAuto.map((a) => `${a.prazo.dias}|${a.prazo.base}`));
+    const primeiro = t.porAuto[0];
+    return {
+      tempestiva: t.tempestiva,
+      ciencia,
+      protocolo,
+      prazo: prazos.size === 1 ? { dias: primeiro.prazo.dias, base: primeiro.prazo.base } : null,
+      vencimento: t.divergente ? null : primeiro.vencimento.final,
+      justificativa: null,
+    };
+  });
+
+  readonly situacaoLegitimidade = computed(() => situacaoDaDefesa(this.respostas()));
+
+  readonly podeConhecer = computed(() => {
+    const prazo = this.prazo();
+    return prazo !== null && prazo.tempestiva && admitePorLegitimidade(this.situacaoLegitimidade());
+  });
+
+  readonly opcoesDeDispositivo = computed(() => opcoesDeDispositivo(this.podeConhecer()));
+
+  /** O texto que vai para o resumo: o colado, o do PDF ou os dois juntos. */
+  readonly textoDaDefesa = computed(() =>
+    [this.defesa(), this.defesaDoPdf()]
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .join('\n\n'),
+  );
+
+  readonly trechosPendentes = computed(() => this.trechos().filter((t) => t.estado === 'pendente'));
+
+  readonly entrada = computed<EntradaDoVoto | null>(() => {
+    const prazo = this.prazo();
+    const dispositivo = this.dispositivo();
+    if (!prazo || !dispositivo) {
+      return null;
+    }
+    return {
+      processo: this.processo(),
+      interessado: this.interessado(),
+      assunto: this.assunto(),
+      junta: this.junta(),
+      relator: this.relator(),
+      autos: this.autos().map((a) => ({
+        numero: a.numero,
+        infracao: a.infracao,
+        local: a.local,
+        dataLavratura: a.dataLavratura,
+        cancelar: a.cancelar,
+      })),
+      consideracoes: this.consideracoes(),
+      argumentos: this.argumentos()
+        .map((a) => a.texto.trim())
+        .filter(Boolean),
+      prazo,
+      legitimidade: this.situacaoLegitimidade(),
+      dispositivo,
+      data: hoje(),
+    };
+  });
+
+  readonly pendencias = computed(() => {
+    const faltas: string[] = [];
+    if (!this.prazo()) {
+      faltas.push(
+        this.correcao().ativa
+          ? `Escreva a justificativa da correção (ao menos ${MIN_JUSTIFICATIVA} caracteres).`
+          : 'Informe a ciência e o protocolo; se os autos divergirem, corrija o resultado com justificativa.',
+      );
+    }
+    if (this.trechosPendentes().length > 0) {
+      faltas.push('Revise os trechos sugeridos para ocultar nas considerações.');
+    }
+    if (!this.dispositivo()) {
+      faltas.push('Escolha o dispositivo.');
+    }
+    const entrada = this.entrada();
+    return entrada ? [...faltas, ...pendencias(entrada)] : faltas;
+  });
+
+  readonly dadosDoTemplate = computed(() => {
+    const entrada = this.entrada();
+    return entrada && this.pendencias().length === 0 ? dadosDoTemplate(entrada) : null;
+  });
+
+  constructor() {
+    effect(() => gravarLocal(CHAVES.relator, this.relator()));
+    effect(() => gravarLocal(CHAVES.junta, this.junta()));
+    effect(() => gravarLocal(CHAVES.dias, this.diasMarcados()));
+    // Dispositivo que deixou de combinar com a admissibilidade volta a ficar em aberto.
+    effect(() => {
+      const atual = this.dispositivo();
+      if (atual && !this.opcoesDeDispositivo().includes(atual)) {
+        this.dispositivo.set(null);
+      }
+    });
+  }
+
+  async carregarTabelas(): Promise<void> {
+    const [prazos, calendario] = await Promise.all([
+      firstValueFrom(this.http.get<TabelaDePrazos>('assets/prazos_defesa.json')),
+      firstValueFrom(this.http.get<Calendario>('assets/calendario_pbh.json')),
+    ]);
+    this.tabelaDePrazos.set(prazos);
+    this.calendario.set(calendario);
+  }
+
+  novoId(): number {
+    return this.proximoId++;
+  }
+
+  adicionarAuto(arquivo: string, lido: AutoLido | null): void {
+    const auto: AutoEditavel = {
+      id: this.novoId(),
+      arquivo,
+      reconhecido: lido?.reconhecido ?? false,
+      numero: lido?.numero_auto ?? '',
+      infracao: lido?.infracao ?? '',
+      dispositivo: lido?.dispositivo_legal_transgredido ?? '',
+      lei: lido?.lei ?? '',
+      local: lido?.local_constatacao ?? '',
+      dataLavratura: lido?.data_lavratura ?? '',
+      prazoDias: lido?.prazo_defesa_dias ?? null,
+      cancelar: false,
+    };
+    this.autos.update((autos) => [...autos, auto]);
+  }
+
+  alterarAuto(id: number, mudanca: Partial<AutoEditavel>): void {
+    this.autos.update((autos) => autos.map((a) => (a.id === id ? { ...a, ...mudanca } : a)));
+  }
+
+  removerAuto(id: number): void {
+    this.autos.update((autos) => autos.filter((a) => a.id !== id));
+  }
+
+  /** Sugestões novas entram como pendentes; as que já estão na lista não se repetem. */
+  sugerirTrechos(sugestoes: { trecho: string; motivo: MotivoOcultar }[]): void {
+    this.trechos.update((atuais) => {
+      const vistos = new Set(atuais.map((t) => t.trecho));
+      const novos: TrechoEmRevisao[] = [];
+      for (const { trecho, motivo } of sugestoes) {
+        if (trecho.trim() && !vistos.has(trecho)) {
+          vistos.add(trecho);
+          novos.push({ id: this.novoId(), trecho, motivo, estado: 'pendente' });
+        }
+      }
+      return [...atuais, ...novos];
+    });
+  }
+
+  decidirTrecho(id: number, estado: TrechoEmRevisao['estado'], trecho?: string): void {
+    this.trechos.update((todos) =>
+      todos.map((t) => (t.id === id ? { ...t, estado, trecho: trecho ?? t.trecho } : t)),
+    );
+  }
+
+  /** Aplica os trechos aceitos nas considerações; os descartados saem da lista. */
+  aplicarOcultacao(): void {
+    const aceitos = this.trechos()
+      .filter((t) => t.estado === 'aceito')
+      .map((t) => t.trecho);
+    this.consideracoes.update((texto) => ocultarTrechos(texto, aceitos));
+    this.trechos.update((todos) => todos.filter((t) => t.estado === 'pendente'));
+  }
+
+  definirArgumentos(
+    argumentos: { texto: string; tipo: TipoArgumento }[],
+    observacao: string | null,
+  ): void {
+    this.argumentos.set(argumentos.map((a) => ({ id: this.novoId(), ...a })));
+    this.observacaoDoResumo.set(observacao);
+  }
+
+  adicionarArgumento(): void {
+    this.argumentos.update((lista) => [...lista, { id: this.novoId(), texto: '', tipo: 'manual' }]);
+  }
+
+  alterarArgumento(id: number, texto: string): void {
+    this.argumentos.update((lista) => lista.map((a) => (a.id === id ? { ...a, texto } : a)));
+  }
+
+  removerArgumento(id: number): void {
+    this.argumentos.update((lista) => lista.filter((a) => a.id !== id));
+  }
+
+  moverArgumento(id: number, passo: -1 | 1): void {
+    this.argumentos.update((lista) => {
+      const i = lista.findIndex((a) => a.id === id);
+      const j = i + passo;
+      if (i < 0 || j < 0 || j >= lista.length) {
+        return lista;
+      }
+      const copia = [...lista];
+      [copia[i], copia[j]] = [copia[j], copia[i]];
+      return copia;
+    });
+  }
+}

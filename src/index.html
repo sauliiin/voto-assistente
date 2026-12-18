@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Voto assistente · OmniAI</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Monta o voto de 1ª instância das Juntas de Belo Horizonte: lê os autos, resume a defesa e calcula a tempestividade."
+    />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <script>
+      try {
+        const tema = localStorage.getItem('omniai-tema');
+        if (['light', 'dark', 'cyberpunk'].includes(tema))
+          document.documentElement.dataset.theme = tema;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

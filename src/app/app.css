@@ -1,0 +1,82 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: var(--topbar-h);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.topo-interno,
+.conteudo,
+.rodape-interno {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 var(--s-4);
+}
+
+.topo-interno {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.marca {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.marca-omni {
+  background: linear-gradient(90deg, var(--titulo-a), var(--titulo-b));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.conteudo {
+  display: grid;
+  gap: var(--s-6);
+  padding-top: var(--s-8);
+  padding-bottom: var(--s-12);
+}
+
+.apresentacao {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.apresentacao h1 {
+  font-size: 28px;
+}
+
+.apresentacao p {
+  color: var(--muted);
+  max-width: 70ch;
+}
+
+.rodape {
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  padding: var(--s-8) 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.rodape h2 {
+  font-size: 15px;
+  margin-bottom: var(--s-2);
+}
+
+.rodape ul {
+  margin: 0 0 var(--s-3);
+  padding-left: var(--s-5);
+}

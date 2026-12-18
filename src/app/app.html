@@ -1,0 +1,65 @@
+<a class="pular" href="#conteudo">Pular para o formulário</a>
+<header class="topo">
+  <div class="topo-interno">
+    <a class="marca" href="https://sauliiin.github.io/jurisprudencia-juntas/site_publico/">
+      <span class="marca-omni">OmniAI</span> · Voto assistente
+    </a>
+    <button
+      type="button"
+      class="botao pequeno"
+      [attr.aria-label]="
+        'Tema ' + nomesDosTemas[tema.atual()] + '; mudar para ' + nomesDosTemas[tema.proximo()]
+      "
+      [title]="'Mudar para o tema ' + nomesDosTemas[tema.proximo()]"
+      (click)="tema.alternar()"
+    >
+      Tema: {{ nomesDosTemas[tema.atual()] }}
+    </button>
+  </div>
+</header>
+
+<main id="conteudo" class="conteudo">
+  <div class="apresentacao">
+    <h1>Voto de 1ª instância</h1>
+    <p>
+      Preencha as seções na ordem. A IA lê os autos, resume a defesa e sugere o que ocultar; a
+      tempestividade é calculada em código e o mérito é sempre do relator. No fim, baixe o voto em
+      .docx no modelo das Juntas.
+    </p>
+  </div>
+  @if (erroDeCarga(); as mensagem) {
+    <p class="aviso erro" role="alert">{{ mensagem }}</p>
+  }
+  <app-secao-processo />
+  <app-secao-autos />
+  <app-secao-consideracoes />
+  <app-secao-defesa />
+  <app-secao-admissibilidade />
+  <app-secao-precedentes />
+  <app-secao-dispositivo />
+  <app-secao-gerar />
+</main>
+
+<footer class="rodape">
+  <div class="rodape-interno">
+    <h2>Privacidade</h2>
+    <ul>
+      <li>O PDF da defesa é lido no navegador e não sai dele.</li>
+      <li>
+        Os PDFs do auto e do Relatório de Vistoria vão à API só para leitura: ficam em memória, não
+        são gravados e o conteúdo não é registrado em log.
+      </li>
+      <li>
+        Ao modelo de linguagem vai só texto, com CPF, CNPJ, telefone e e-mail trocados por
+        marcadores. O nome do fiscal nunca entra no voto.
+      </li>
+      <li>
+        Nada do formulário é guardado, a não ser junta, relator e dias marcados, neste navegador.
+      </li>
+    </ul>
+    <p>
+      Ferramenta de apoio, sem vínculo oficial com a Prefeitura de Belo Horizonte. Confira o voto
+      antes de assinar.
+    </p>
+  </div>
+</footer>
