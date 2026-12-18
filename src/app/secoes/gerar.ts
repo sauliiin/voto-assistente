@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 
 import { GeradorDocx } from '../servicos/gerador-docx.service';
-import { mensagemDeErro, valorDe } from '../servicos/mensagens';
+import { mensagemDeErro } from '../servicos/mensagens';
 import { VotoStore } from '../servicos/voto.store';
 
 /**
@@ -26,16 +26,6 @@ export function nomeDoArquivo(processo: string): string {
         <span class="numero" aria-hidden="true">8</span>
         <h2 id="titulo-gerar">Voto</h2>
       </header>
-      <label class="campo junta">
-        Junta
-        <input
-          type="text"
-          placeholder="II"
-          [value]="store.junta()"
-          (input)="store.junta.set(valor($event))"
-        />
-      </label>
-      <p class="ajuda">A junta fica guardada neste navegador para os próximos votos.</p>
       @if (store.pendencias().length > 0) {
         <div class="aviso atencao" role="status">
           Antes de gerar:
@@ -68,7 +58,6 @@ export function nomeDoArquivo(processo: string): string {
 })
 export class SecaoGerar {
   protected readonly store = inject(VotoStore);
-  protected readonly valor = valorDe;
   private readonly gerador = inject(GeradorDocx);
   protected readonly gerando = signal(false);
   protected readonly erro = signal<string | null>(null);

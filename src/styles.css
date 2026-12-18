@@ -329,6 +329,7 @@ a {
 
 .secao > header {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--s-3);
 }
@@ -350,6 +351,21 @@ a {
   font-size: 18px;
 }
 
+.secao > header .junta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.secao > header .junta input {
+  width: 72px;
+}
+
 .ajuda {
   color: var(--muted);
   font-size: 14px;
@@ -369,10 +385,6 @@ a {
   font-size: 14px;
   font-weight: 600;
   color: var(--ink-2);
-}
-
-.campo.junta {
-  max-width: 160px;
 }
 
 .campo.largo {

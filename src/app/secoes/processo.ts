@@ -17,6 +17,16 @@ Assunto: Cancelamento do(s) auto(s) n° 20260000000AN`;
       <header>
         <span class="numero" aria-hidden="true">1</span>
         <h2 id="titulo-processo">Dados do processo</h2>
+        <label class="junta">
+          Junta nº
+          <input
+            type="text"
+            placeholder="II"
+            title="Fica guardada neste navegador para os próximos votos"
+            [value]="store.junta()"
+            (input)="store.junta.set(valor($event))"
+          />
+        </label>
       </header>
       <label class="campo largo">
         Cole relator, protocolo, solicitante e assunto

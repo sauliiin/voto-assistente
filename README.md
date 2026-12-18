@@ -18,14 +18,14 @@ relator**. A tempestividade é calculada em código, com memória de cálculo, e
 
 | Seção | O que acontece |
 | --- | --- |
-| 1. Dados do processo | Relator, protocolo, solicitante e assunto colados de uma vez, como aparecem no sistema; o site separa cada campo, reconhece no assunto o pedido (cancelamento, prazo ou os dois) e escreve o assunto com vírgulas, "e" e ponto final |
+| 1. Dados do processo | Junta nº (guardada no navegador) e, num só campo, relator, protocolo, solicitante e assunto colados de uma vez, como aparecem no sistema; o site separa cada campo, reconhece no assunto o pedido (cancelamento, prazo ou os dois) e escreve o assunto com vírgulas, "e" e ponto final |
 | 2. Autos | O PDF de cada auto (SIF novo ou legado) é lido pela API: número, infração, dispositivo, lei, local, data da constatação e prazo de defesa impresso. Tudo editável; dá para incluir auto sem PDF |
 | 3. Considerações fiscais | Coladas pelo relator. Ao colar, CPF, telefone e e-mail são mascarados no navegador e a IA sugere trechos do fiscal, de servidores e do denunciante; o relator aceita, corrige ou descarta cada um, e os aceitos viram `XXXXXX` |
 | 4. Defesa | Texto colado e/ou PDF lido no navegador, com OCR nas páginas digitalizadas. A IA lista os argumentos; a lista é editável e reordenável |
 | 5. Admissibilidade | Tempestividade calculada em código, com memória de cálculo por auto, e as perguntas encadeadas de legitimidade e representação |
 | 6. Precedentes | Decisões do [acervo público das Juntas](https://github.com/sauliiin/jurisprudencia-juntas) com as palavras da infração, só para consulta |
 | 7. Mérito e dispositivo | Só as opções coerentes com a admissibilidade; autos cancelados marcados um a um |
-| 8. Voto | Junta, lista do que falta e o botão "Baixar voto (.docx)", gerado no navegador |
+| 8. Voto | Lista do que falta e o botão "Baixar voto (.docx)", gerado no navegador |
 
 <table>
   <tr>
@@ -122,7 +122,7 @@ Word sem apagar os marcadores:
 | Marcador | Conteúdo |
 | --- | --- |
 | `{processo}` `{interessado}` `{assunto}` `{relator}` | Seção 1 (sem assunto colado, vira "Cancelamento do auto nº …") |
-| `{junta}` | Seção 8, guardada no navegador |
+| `{junta}` | Seção 1, guardada no navegador |
 | `{local}` `{dataLavratura}` | Local e data da constatação dos autos |
 | `{#autos}{romano} - {numero} - {infracao}{/autos}` | Um parágrafo por auto: "I - 20260012345AI - …" |
 | `{#consideracoes}{texto}{/consideracoes}` | Um parágrafo por parágrafo das considerações |
