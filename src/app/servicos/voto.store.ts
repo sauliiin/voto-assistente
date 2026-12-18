@@ -10,7 +10,12 @@ import {
   admitePorLegitimidade,
   situacaoDaDefesa,
 } from '../dominio/legitimidade';
-import { TabelaDePrazos, Tempestividade, avaliarTempestividade } from '../dominio/tempestividade';
+import {
+  FormatoDoAuto,
+  TabelaDePrazos,
+  Tempestividade,
+  avaliarTempestividade,
+} from '../dominio/tempestividade';
 import {
   ConclusaoPrazo,
   EntradaDoVoto,
@@ -25,6 +30,7 @@ export interface AutoEditavel {
   id: number;
   arquivo: string;
   reconhecido: boolean;
+  formato: FormatoDoAuto;
   numero: string;
   infracao: string;
   dispositivo: string;
@@ -152,6 +158,7 @@ export class VotoStore {
       numero: a.numero,
       lei: a.lei,
       prazoDias: a.prazoDias,
+      formato: a.formato,
     }));
     return avaliarTempestividade(ciencia, protocolo, autos, tabela, this.semExpediente());
   });
@@ -295,6 +302,7 @@ export class VotoStore {
       id: this.novoId(),
       arquivo,
       reconhecido: lido?.reconhecido ?? false,
+      formato: lido?.formato ?? 'desconhecido',
       numero: lido?.numero_auto ?? '',
       infracao: lido?.infracao ?? '',
       dispositivo: lido?.dispositivo_legal_transgredido ?? '',

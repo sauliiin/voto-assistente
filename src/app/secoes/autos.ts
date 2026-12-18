@@ -1,8 +1,16 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 
+import { FormatoDoAuto } from '../dominio/tempestividade';
 import { ApiRelator } from '../servicos/api-relator.service';
 import { arquivosDe, mensagemDeErro, valorDe } from '../servicos/mensagens';
 import { AutoEditavel, VotoStore } from '../servicos/voto.store';
+
+/** O nome do campo do prazo em cada formato do SIF; é ele que conta, não a tabela. */
+const ROTULO_DO_PRAZO: Record<FormatoDoAuto, string> = {
+  legado: 'Prazo para recurso contra este documento (dias)',
+  novo: 'Prazo para defesa contra este documento (dias)',
+  desconhecido: 'Prazo para defesa ou recurso impresso no auto (dias)',
+};
 
 @Component({
   selector: 'app-secao-autos',
@@ -77,7 +85,7 @@ import { AutoEditavel, VotoStore } from '../servicos/voto.store';
                 />
               </label>
               <label class="campo">
-                Prazo de defesa impresso (dias)
+                {{ rotuloDoPrazo[auto.formato] }}
                 <input
                   type="number"
                   min="1"
@@ -115,6 +123,7 @@ import { AutoEditavel, VotoStore } from '../servicos/voto.store';
 })
 export class SecaoAutos {
   protected readonly store = inject(VotoStore);
+  protected readonly rotuloDoPrazo = ROTULO_DO_PRAZO;
   private readonly api = inject(ApiRelator);
   protected readonly lendo = signal(0);
   protected readonly erros = signal<string[]>([]);

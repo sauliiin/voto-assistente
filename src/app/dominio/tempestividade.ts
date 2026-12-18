@@ -3,8 +3,10 @@
  *
  * Regra confirmada pelo relator: dias corridos, excluindo o dia da ciência e incluindo o do
  * vencimento; se o vencimento cair em dia sem expediente, passa para o próximo dia útil.
- * O prazo é o impresso no auto (prática das Juntas); sem ele, o da tabela por lei; sem lei na
- * tabela, o padrão do art. 4º do Decreto 16.881/18.
+ * O prazo é sempre o impresso no auto, qualquer que seja a orientação em contrário: no SIF legado, o
+ * campo "PRAZO PARA RECURSO CONTRA ESTE DOCUMENTO"; no SIF novo, "PRAZO PARA DEFESA CONTRA ESTE
+ * DOCUMENTO". Só sem ele vale, subsidiariamente, o da tabela por lei e, sem lei na tabela, o padrão
+ * do art. 4º do Decreto 16.881/18.
  */
 import { DataIso, diaDaSemana, formatarData, nomeDoDia, somarDias } from './datas';
 
@@ -20,9 +22,16 @@ export interface TabelaDePrazos {
 
 export interface PrazoAplicado extends PrazoDaTabela {
   origem: 'auto' | 'tabela' | 'padrao';
-  /** Prazo impresso diferente do que a tabela indica para a lei. */
-  aviso: string | null;
 }
+
+export type FormatoDoAuto = 'legado' | 'novo' | 'desconhecido';
+
+/** O campo do auto de onde sai o prazo, como aparece na fundamentação. */
+const CAMPO_DO_PRAZO: Record<FormatoDoAuto, string> = {
+  legado: 'prazo para recurso contra este documento, impresso no auto',
+  novo: 'prazo para defesa contra este documento, impresso no auto',
+  desconhecido: 'prazo impresso no auto',
+};
 
 /** Diz por que não há expediente no dia (feriado, ponto facultativo) ou undefined. */
 export type SemExpediente = (data: DataIso) => string | undefined;
@@ -31,6 +40,8 @@ export interface AutoParaPrazo {
   numero: string;
   lei: string;
   prazoDias: number | null;
+  /** SIF legado ou novo; diz o nome do campo do prazo. */
+  formato?: FormatoDoAuto;
 }
 
 export interface Adiamento {
@@ -61,23 +72,19 @@ export interface Tempestividade {
 }
 
 export function prazoDoAuto(auto: AutoParaPrazo, tabela: TabelaDePrazos): PrazoAplicado {
-  const daLei = tabela.leis[auto.lei.trim().toUpperCase()];
   if (auto.prazoDias !== null && auto.prazoDias > 0) {
-    const aviso =
-      daLei && daLei.dias !== auto.prazoDias
-        ? `O auto imprime ${auto.prazoDias} dias; a tabela indica ${daLei.dias} para a ${auto.lei}.`
-        : null;
+    // O impresso prevalece sobre a tabela, mesmo quando ela diz outra coisa.
     return {
       dias: auto.prazoDias,
-      base: daLei ? `prazo impresso no auto; ${daLei.base}` : 'prazo impresso no auto',
+      base: CAMPO_DO_PRAZO[auto.formato ?? 'desconhecido'],
       origem: 'auto',
-      aviso,
     };
   }
+  const daLei = tabela.leis[auto.lei.trim().toUpperCase()];
   if (daLei) {
-    return { ...daLei, origem: 'tabela', aviso: null };
+    return { ...daLei, origem: 'tabela' };
   }
-  return { ...tabela.padrao, origem: 'padrao', aviso: null };
+  return { ...tabela.padrao, origem: 'padrao' };
 }
 
 function motivoSemExpediente(data: DataIso, semExpediente: SemExpediente): string | undefined {

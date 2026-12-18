@@ -108,10 +108,21 @@ describe('avaliarTempestividade', () => {
 });
 
 describe('prazoDoAuto', () => {
-  it('impresso no auto vale, com aviso se a tabela diz outra coisa', () => {
-    const p = prazoDoAuto({ numero: 'x', lei: 'LEI 8616/03', prazoDias: 10 }, TABELA);
-    expect(p).toMatchObject({ dias: 10, origem: 'auto' });
-    expect(p.aviso).toContain('a tabela indica 45');
+  it('o impresso no auto prevalece sobre a tabela, com o campo de cada formato', () => {
+    const lei = { numero: 'x', lei: 'LEI 8616/03', prazoDias: 10 };
+    expect(prazoDoAuto({ ...lei, formato: 'legado' }, TABELA)).toEqual({
+      dias: 10,
+      base: 'prazo para recurso contra este documento, impresso no auto',
+      origem: 'auto',
+    });
+    expect(prazoDoAuto({ ...lei, formato: 'novo' }, TABELA).base).toBe(
+      'prazo para defesa contra este documento, impresso no auto',
+    );
+    expect(prazoDoAuto(lei, TABELA)).toEqual({
+      dias: 10,
+      base: 'prazo impresso no auto',
+      origem: 'auto',
+    });
   });
 
   it('sem prazo impresso: a tabela pela lei, ou o padrão', () => {

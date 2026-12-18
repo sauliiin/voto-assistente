@@ -69,9 +69,6 @@ const SITUACOES: Record<SituacaoLegitimidade, { texto: string; classe: string }>
                 </span>
               </div>
               <p class="memoria">{{ a.memoria }}</p>
-              @if (a.prazo.aviso; as aviso) {
-                <p class="aviso atencao">{{ aviso }}</p>
-              }
               @if (a.prazo.origem !== 'auto') {
                 <p class="ajuda">
                   Prazo não lido do auto: aplicado o da
