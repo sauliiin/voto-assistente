@@ -38,6 +38,14 @@ describe('calcularProrrogacao', () => {
     ]);
   });
 
+  it('prazo imediato: o do auto vence na ciência e a prorrogação começa no dia seguinte', () => {
+    // Ciência numa sexta (09/10/2026); 30 dias depois é domingo (08/11): passa para 09/11.
+    const p = calcularProrrogacao('2026-10-09', 0, 30, semFeriados);
+    expect([p?.fimDoAuto, p?.inicio, p?.fim]).toEqual(['2026-10-09', '2026-10-10', '2026-11-09']);
+    // Ciência num sábado: o prazo imediato vence na segunda.
+    expect(calcularProrrogacao('2026-10-10', 0, 30, semFeriados)?.fimDoAuto).toBe('2026-10-12');
+  });
+
   it('pula feriados no fim', () => {
     const feriado = (d: string) => (d === '2026-10-26' ? 'feriado' : undefined);
     expect(calcularProrrogacao('2026-10-10', 15, 10, feriado)?.fimDoAuto).toBe('2026-10-27');

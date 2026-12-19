@@ -97,10 +97,10 @@ const ROTULO_DO_PRAZO: Record<FormatoDoAuto, string> = {
               </label>
               @if (ehNotificacao(auto.numero)) {
                 <label class="campo">
-                  Prazo para cumprimento das exigências (dias)
+                  Prazo para cumprimento das exigências (dias; 0 = imediato)
                   <input
                     type="number"
-                    min="1"
+                    min="0"
                     max="3650"
                     [value]="auto.prazoCumprimento ?? ''"
                     (input)="alterarCumprimento(auto, $event)"
@@ -170,7 +170,7 @@ export class SecaoAutos {
   protected alterarCumprimento(auto: AutoEditavel, evento: Event): void {
     const dias = Number.parseInt(valorDe(evento), 10);
     this.store.alterarAuto(auto.id, {
-      prazoCumprimento: Number.isFinite(dias) && dias > 0 ? dias : null,
+      prazoCumprimento: Number.isFinite(dias) && dias >= 0 ? dias : null,
     });
   }
 

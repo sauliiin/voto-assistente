@@ -147,15 +147,18 @@ export class SecaoDispositivo {
   protected periodo(auto: AutoEditavel): string {
     const p = this.store.prorrogacoes().get(auto.id);
     if (p) {
+      const doAuto =
+        p.prazoDoAuto === 0
+          ? `imediato, vencido em ${formatarData(p.fimDoAuto)}`
+          : `${p.prazoDoAuto} dias, de ${formatarData(p.inicioDoAuto)} a ${formatarData(p.fimDoAuto)}`;
       return (
-        `Prazo do auto: ${p.prazoDoAuto} dias, de ${formatarData(p.inicioDoAuto)} a ` +
-        `${formatarData(p.fimDoAuto)}. Prorrogação: de ${formatarData(p.inicio)} a ` +
+        `Prazo do auto: ${doAuto}. Prorrogação: de ${formatarData(p.inicio)} a ` +
         `${formatarData(p.fim)}.`
       );
     }
     if (!this.store.ciencia())
       return 'Informe a data da ciência (seção 5) para calcular o período.';
-    if (!auto.prazoCumprimento) {
+    if (auto.prazoCumprimento === null) {
       return 'Informe, na seção 2, o prazo para cumprimento das exigências do auto.';
     }
     return 'Informe os dias de prorrogação.';
