@@ -26,7 +26,15 @@ import {
 } from '../dominio/voto';
 import { escreverArgumentos, lerArgumentos } from '../dominio/argumentos';
 import { Prorrogacao, calcularProrrogacao, ehAutoDeNotificacao } from '../dominio/prorrogacao';
-import { AutoLido, MotivoOcultar, RespostaFundamentos, TipoArgumento } from './api-relator.service';
+import { mascarar } from '../dominio/mascara';
+import { cienciaComum, consideracoesDosAutos } from '../dominio/sif';
+import {
+  AutoDoSif,
+  AutoLido,
+  MotivoOcultar,
+  RespostaFundamentos,
+  TipoArgumento,
+} from './api-relator.service';
 
 export interface AutoEditavel {
   id: number;
@@ -122,6 +130,10 @@ export class VotoStore {
     ),
   );
   readonly consideracoes = signal('');
+  /** Conta os pedidos de procurar trechos a ocultar nas considerações (ao colar ou ao vir do SIF). */
+  readonly pedidosDeSugestao = signal(0);
+  /** O que veio do SIF na última busca: só isso é substituído numa nova busca, nunca o digitado. */
+  private ultimoDoSif = { consideracoes: '', ciencia: '' };
   readonly trechos = signal<TrechoEmRevisao[]>([]);
   readonly defesa = signal('');
   readonly defesaDoPdf = signal('');
@@ -339,7 +351,12 @@ export class VotoStore {
   }
 
   adicionarAuto(arquivo: string, lido: AutoLido | null): void {
-    const auto: AutoEditavel = {
+    const auto = this.autoDoLido(arquivo, lido);
+    this.autos.update((autos) => [...autos, auto]);
+  }
+
+  private autoDoLido(arquivo: string, lido: AutoLido | null): AutoEditavel {
+    return {
       id: this.novoId(),
       arquivo,
       reconhecido: lido?.reconhecido ?? false,
@@ -355,7 +372,6 @@ export class VotoStore {
       cancelar: false,
       prorrogar: null,
     };
-    this.autos.update((autos) => [...autos, auto]);
   }
 
   alterarAuto(id: number, mudanca: Partial<AutoEditavel>): void {
@@ -367,6 +383,53 @@ export class VotoStore {
   }
 
   /** Sugestões novas entram como pendentes; as que já estão na lista não se repetem. */
+  /**
+   * Preenche o voto com o que veio do SIF: cada auto encontrado (o de mesmo número é atualizado,
+   * mantendo a decisão), a ciência quando todos os autos têm a mesma, e as considerações fiscais.
+   * Considerações e ciência digitadas pelo relator não são trocadas.
+   */
+  preencherDoSif(resultados: AutoDoSif[]): { consideracoes: boolean; ciencia: DataIso | null } {
+    for (const r of resultados) {
+      if (!r.encontrado || !r.auto) continue;
+      const existente = this.autos().find((a) => a.numero.trim().toUpperCase() === r.numero);
+      if (existente) {
+        // Mesmo lugar e mesma decisão; os campos passam a ser os do SIF.
+        const atualizado = {
+          ...this.autoDoLido('SIF', r.auto),
+          id: existente.id,
+          cancelar: existente.cancelar,
+          prorrogar: existente.prorrogar,
+        };
+        this.autos.update((autos) => autos.map((a) => (a.id === existente.id ? atualizado : a)));
+      } else {
+        this.adicionarAuto('SIF', r.auto);
+      }
+    }
+
+    // Já mascaradas (CPF, telefone, e-mail), como ao colar.
+    const consideracoes = mascarar(consideracoesDosAutos(resultados));
+    const atual = this.consideracoes().trim();
+    const trocaConsideracoes =
+      !!consideracoes && (!atual || atual === this.ultimoDoSif.consideracoes);
+    if (trocaConsideracoes) {
+      this.consideracoes.set(consideracoes);
+      this.trechos.set([]);
+      this.ultimoDoSif.consideracoes = consideracoes;
+      this.sugerirTrechos(resultados.flatMap((r) => r.trechos_sugeridos));
+      this.pedidosDeSugestao.update((n) => n + 1);
+    }
+
+    const ciencia = cienciaComum(resultados);
+    if (ciencia && (!this.ciencia() || this.ciencia() === this.ultimoDoSif.ciencia)) {
+      this.ciencia.set(ciencia);
+      this.ultimoDoSif.ciencia = ciencia;
+    }
+    return {
+      consideracoes: trocaConsideracoes,
+      ciencia: this.ciencia() === ciencia ? ciencia : null,
+    };
+  }
+
   sugerirTrechos(sugestoes: { trecho: string; motivo: MotivoOcultar }[]): void {
     this.trechos.update((atuais) => {
       const vistos = new Set(atuais.map((t) => t.trecho));

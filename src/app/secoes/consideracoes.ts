@@ -1,7 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 
 import { mascarar } from '../dominio/mascara';
 import { ApiRelator, MotivoOcultar } from '../servicos/api-relator.service';
+import { AcessoService } from '../servicos/acesso.service';
 import { mensagemDeErro, valorDe } from '../servicos/mensagens';
 import { MARCADOR, TrechoEmRevisao, VotoStore } from '../servicos/voto.store';
 
@@ -23,7 +32,11 @@ const MOTIVOS: Record<MotivoOcultar, string> = {
         <h2 id="titulo-consideracoes">Considerações fiscais</h2>
       </header>
       <label class="campo">
-        Cole as considerações fiscais
+        {{
+          acesso.buscaNoSif()
+            ? 'Considerações fiscais (vêm do SIF; pode colar ou corrigir)'
+            : 'Cole as considerações fiscais'
+        }}
         <textarea rows="8" [value]="store.consideracoes()" (input)="digitar($event)"></textarea>
       </label>
       @if (grandeDemais()) {
@@ -125,6 +138,7 @@ const MOTIVOS: Record<MotivoOcultar, string> = {
 })
 export class SecaoConsideracoes {
   protected readonly store = inject(VotoStore);
+  protected readonly acesso = inject(AcessoService);
   private readonly api = inject(ApiRelator);
   protected readonly marcador = MARCADOR;
   protected readonly motivos = MOTIVOS;
@@ -140,6 +154,15 @@ export class SecaoConsideracoes {
   protected readonly podeAplicar = computed(() =>
     this.store.trechos().some((t) => t.estado !== 'pendente'),
   );
+
+  constructor() {
+    // Considerações vindas do SIF: procura os trechos a ocultar, como ao colar.
+    effect(() => {
+      if (this.store.pedidosDeSugestao() > 0) {
+        untracked(() => void this.sugerir());
+      }
+    });
+  }
 
   protected existe(t: TrechoEmRevisao): boolean {
     return this.store.consideracoes().includes(t.trecho);

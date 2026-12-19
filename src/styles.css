@@ -630,3 +630,12 @@ legend {
     transition: none !important;
   }
 }
+
+/* Campo com valor fora do formato e a explicação logo abaixo. */
+[aria-invalid='true'] {
+  border-color: var(--bad-ink);
+}
+.erro-campo {
+  color: var(--bad-ink);
+  font-size: 0.85rem;
+}

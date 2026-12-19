@@ -8,8 +8,10 @@ Site que ajuda o relator das Juntas Integradas de Julgamento Fiscal de Belo Hori
 
 **[sauliiin.github.io/voto-assistente](https://sauliiin.github.io/voto-assistente/)**
 
-O relator cola os dados do processo, envia o PDF do auto, cola as considerações fiscais e a defesa e responde a
-três perguntas sobre legitimidade. A IA lê, resume, sugere o que ocultar e escreve a fundamentação do mérito
+Na primeira visita, uma janela pergunta se quem usa é **servidor da PBH** ou **usuário externo**. O servidor
+informa o login do SIF, e um clique em "Buscar no SIF" preenche os autos do assunto, a data da ciência e as
+considerações fiscais. O usuário externo envia o PDF do auto e cola as considerações. Os dois colam a defesa e
+respondem a três perguntas sobre legitimidade. A IA lê, resume, sugere o que ocultar e escreve a fundamentação do mérito
 seguindo a maioria dos precedentes com o mesmo pedido e a mesma infração; **quem decide é o relator**. A
 tempestividade é calculada em código, com memória de cálculo, e nunca passa pelo modelo.
 
@@ -17,17 +19,17 @@ tempestividade é calculada em código, com memória de cálculo, e nunca passa 
 
 ## O que o site faz
 
-| Seção | O que acontece |
-| --- | --- |
-| 1. Dados do processo | Junta nº (guardada no navegador) e, num só campo, relator, protocolo, solicitante e assunto colados de uma vez, como aparecem no sistema; o site separa cada campo, reconhece no assunto o pedido (cancelamento, prazo ou os dois) e escreve o assunto com vírgulas, "e" e ponto final |
-| 2. Autos | O PDF de cada auto (SIF novo ou legado) é lido pela API: número, infração, dispositivo, lei, local, data da constatação, prazo de defesa impresso e, no auto de notificação (AN), o prazo para cumprimento das exigências ("Imediato" vale 0 dia). Tudo editável; dá para incluir auto sem PDF |
-| 3. Considerações fiscais | Coladas pelo relator. Ao colar, CPF, telefone e e-mail são mascarados no navegador e a IA sugere trechos do fiscal, de servidores e do denunciante; o relator aceita, corrige ou descarta cada um, e os aceitos viram `XXXXXX` |
-| 4. Defesa | Texto colado e/ou PDF lido no navegador, com OCR nas páginas digitalizadas. A IA lista os argumentos num só bloco ("1 - …"), editável no próprio campo |
-| 5. Admissibilidade | Tempestividade calculada em código, com memória de cálculo por auto, e as perguntas encadeadas de legitimidade e representação |
-| 6. Precedentes | Só votos de 1ª instância do [acervo público das Juntas](https://github.com/sauliiin/jurisprudencia-juntas) com o mesmo pedido e a mesma infração. Os totais de deferidas, indeferidas e não conhecidas são filtros clicáveis; para cada pedido, os argumentos mais comuns e quanto cada um foi acolhido. Só para consulta |
-| 7. Mérito | Antes da IA, a API compara os argumentos e as considerações fiscais com os precedentes do mesmo pedido e da mesma infração. A IA recebe só os argumentos com precedente igual e os votos com considerações mais parecidas, e escreve a fundamentação num único texto, editável. Mostra a sugestão (pela maioria dos mais parecidos), os argumentos enfrentados e os precedentes usados |
-| 8. Dispositivo | Vem da sugestão do mérito, e o relator pode mudar: cada auto é mantido, cancelado ou, se for auto de notificação (AN), tem o prazo prorrogado (com os dias mais concedidos nos precedentes). O período é calculado: o prazo do auto conta da ciência (o imediato vence na própria ciência), a prorrogação começa no dia seguinte ao fim dele, e nenhum dos dois termina em dia sem expediente. Ex.: ciência em 10/10/2026, 15 dias e 180 de prorrogação: o auto vence em 26/10/2026 (25/10 é domingo) e o prazo vai de 27/10/2026 a 26/04/2027. O período entra no dispositivo do voto. Só as opções coerentes com a admissibilidade |
-| 9. Voto | Lista do que falta e o botão "Baixar voto (.docx)", gerado no navegador |
+| Seção                    | O que acontece                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Dados do processo     | Junta nº (guardada no navegador) e, num só campo, relator, protocolo, solicitante e assunto colados de uma vez, como aparecem no sistema; o site separa cada campo, reconhece no assunto o pedido (cancelamento, prazo ou os dois) e escreve o assunto com vírgulas, "e" e ponto final. Número de auto fora do formato (13 caracteres: 11 dígitos e 2 letras) é apontado na hora. Servidor: "Buscar no SIF" busca todos os autos do assunto em paralelo, com indicador de carregamento, e preenche as seções 2, 3 e 5                                                                                                                |
+| 2. Autos                 | O PDF de cada auto (SIF novo ou legado) é lido pela API: número, infração, dispositivo, lei, local, data da constatação, prazo de defesa impresso e, no auto de notificação (AN), o prazo para cumprimento das exigências ("Imediato" vale 0 dia). Tudo editável; dá para incluir auto sem PDF. Na busca no SIF, o PDF do auto migrado é o original do legado, que guarda o prazo para cumprimento perdido na reimpressão do SIF novo                                                                                                                                                                                                |
+| 3. Considerações fiscais | Coladas pelo relator ou trazidas do SIF (da vistoria no SIF novo ou do Relatório de Vistoria do legado; vistorias diferentes vêm separadas por auto). Ao colar, CPF, telefone e e-mail são mascarados no navegador e a IA sugere trechos do fiscal, de servidores e do denunciante; o relator aceita, corrige ou descarta cada um, e os aceitos viram `XXXXXX`                                                                                                                                                                                                                                                                       |
+| 4. Defesa                | Texto colado e/ou PDF lido no navegador, com OCR nas páginas digitalizadas. A IA lista os argumentos num só bloco ("1 - …"), editável no próprio campo                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 5. Admissibilidade       | Tempestividade calculada em código, com memória de cálculo por auto, e as perguntas encadeadas de legitimidade e representação                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 6. Precedentes           | Só votos de 1ª instância do [acervo público das Juntas](https://github.com/sauliiin/jurisprudencia-juntas) com o mesmo pedido e a mesma infração. Os totais de deferidas, indeferidas e não conhecidas são filtros clicáveis; para cada pedido, os argumentos mais comuns e quanto cada um foi acolhido. Só para consulta                                                                                                                                                                                                                                                                                                            |
+| 7. Mérito                | Antes da IA, a API compara os argumentos e as considerações fiscais com os precedentes do mesmo pedido e da mesma infração. A IA recebe só os argumentos com precedente igual e os votos com considerações mais parecidas, e escreve a fundamentação num único texto, editável. Mostra a sugestão (pela maioria dos mais parecidos), os argumentos enfrentados e os precedentes usados                                                                                                                                                                                                                                               |
+| 8. Dispositivo           | Vem da sugestão do mérito, e o relator pode mudar: cada auto é mantido, cancelado ou, se for auto de notificação (AN), tem o prazo prorrogado (com os dias mais concedidos nos precedentes). O período é calculado: o prazo do auto conta da ciência (o imediato vence na própria ciência), a prorrogação começa no dia seguinte ao fim dele, e nenhum dos dois termina em dia sem expediente. Ex.: ciência em 10/10/2026, 15 dias e 180 de prorrogação: o auto vence em 26/10/2026 (25/10 é domingo) e o prazo vai de 27/10/2026 a 26/04/2027. O período entra no dispositivo do voto. Só as opções coerentes com a admissibilidade |
+| 9. Voto                  | Lista do que falta e o botão "Baixar voto (.docx)", gerado no navegador                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 <table>
   <tr>
@@ -81,7 +83,10 @@ flowchart LR
 - O nome do fiscal nunca entra no voto: a frase sai sempre "após ação realizada pelo(a) fiscal XXXXXX". A API
   não devolve o nome do autuado lido do auto.
 - Dados do denunciante não somem em silêncio: cada trecho sugerido aparece para o relator, que decide.
-- Nada do formulário é guardado. Só a junta fica no `localStorage` do navegador.
+- Login do SIF: fica só no `localStorage` deste navegador e vai à API, por HTTPS, apenas na busca dos autos. A
+  API usa o usuário e a senha no login daquela requisição e os descarta, sem gravar nem registrar em log;
+  "Trocar acesso", no topo, apaga o login guardado.
+- Nada do formulário é guardado. No `localStorage` ficam só a junta, o tipo de acesso e o login do SIF.
 
 ## Tempestividade
 
@@ -106,8 +111,10 @@ Os dois arquivos ficam em [`public/assets/`](public/assets/) e são lidos quando
   prazo impresso. A chave é a lei como aparece no auto (`"LEI 8616/03"`):
 
   ```json
-  { "padrao": { "dias": 15, "base": "Decreto 16.881/18, art. 4º" },
-    "leis": { "LEI 8616/03": { "dias": 45, "base": "Código de Posturas, Lei 8.616/03" } } }
+  {
+    "padrao": { "dias": 15, "base": "Decreto 16.881/18, art. 4º" },
+    "leis": { "LEI 8616/03": { "dias": 45, "base": "Código de Posturas, Lei 8.616/03" } }
+  }
   ```
 
 - [`calendario_pbh.json`](public/assets/calendario_pbh.json): feriados nacionais, os municipais de Belo
@@ -121,18 +128,18 @@ Os dois arquivos ficam em [`public/assets/`](public/assets/) e são lidos quando
 Juntas com marcadores do [docxtemplater](https://docxtemplater.com/). Para mudar o texto fixo, edite o .docx no
 Word sem apagar os marcadores:
 
-| Marcador | Conteúdo |
-| --- | --- |
-| `{processo}` `{interessado}` `{assunto}` `{relator}` | Seção 1 (sem assunto colado, vira "Cancelamento do auto nº …") |
-| `{junta}` | Seção 1, guardada no navegador |
-| `{local}` `{dataLavratura}` | Local e data da constatação dos autos |
-| `{#autos}{romano} - {numero} - {infracao}{/autos}` | Um parágrafo por auto: "I - 20260012345AI - …" |
-| `{#consideracoes}{texto}{/consideracoes}` | Um parágrafo por parágrafo das considerações |
-| `{#argumentos}{n} – {texto}{/argumentos}` | Argumentos numerados, com ";" e "." no último |
-| `{tempestividade}` | Frase da tempestividade, com datas e prazo, ou a justificativa da correção |
-| `{#irregular}…{/irregular}` `{#ilegitima}…{/ilegitima}` | Parágrafos que só aparecem nesses casos |
-| `{merito}` `{dispositivo}` `{dataExtenso}` | Abertura do mérito, dispositivo e data por extenso |
-| `{#fundamentos}{texto}{/fundamentos}` | Cada parágrafo do texto do mérito; vazio, fica o marcador amarelo "FUNDAMENTAÇÃO DA 1ª INSTÂNCIA" para o relator escrever |
+| Marcador                                                | Conteúdo                                                                                                                  |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `{processo}` `{interessado}` `{assunto}` `{relator}`    | Seção 1 (sem assunto colado, vira "Cancelamento do auto nº …")                                                            |
+| `{junta}`                                               | Seção 1, guardada no navegador                                                                                            |
+| `{local}` `{dataLavratura}`                             | Local e data da constatação dos autos                                                                                     |
+| `{#autos}{romano} - {numero} - {infracao}{/autos}`      | Um parágrafo por auto: "I - 20260012345AI - …"                                                                            |
+| `{#consideracoes}{texto}{/consideracoes}`               | Um parágrafo por parágrafo das considerações                                                                              |
+| `{#argumentos}{n} – {texto}{/argumentos}`               | Argumentos numerados, com ";" e "." no último                                                                             |
+| `{tempestividade}`                                      | Frase da tempestividade, com datas e prazo, ou a justificativa da correção                                                |
+| `{#irregular}…{/irregular}` `{#ilegitima}…{/ilegitima}` | Parágrafos que só aparecem nesses casos                                                                                   |
+| `{merito}` `{dispositivo}` `{dataExtenso}`              | Abertura do mérito, dispositivo e data por extenso                                                                        |
+| `{#fundamentos}{texto}{/fundamentos}`                   | Cada parágrafo do texto do mérito; vazio, fica o marcador amarelo "FUNDAMENTAÇÃO DA 1ª INSTÂNCIA" para o relator escrever |
 
 ## Como rodar
 
@@ -151,13 +158,18 @@ O endereço da API fica em [`src/environments/`](src/environments/).
 
 ## Testes e qualidade
 
-55 testes unitários cobrem:
+99 testes unitários cobrem:
 
 - a tempestividade: vencimento em fim de semana, feriado emendado, virada de ano,
   autos com prazos diferentes e prazo impresso diferente da tabela;
 - a legitimidade: as três perguntas encadeadas, inclusive limpar as respostas seguintes quando uma muda;
 - o texto do voto: singular e plural, deferimento parcial, não conhecimento por mais de um motivo;
 - a máscara de dados pessoais, sem confundir número de auto, processo, índice cadastral, datas e valores;
+- a busca no SIF: a janela de acesso (servidor ou externo, login guardado e apagado), o formato do número do
+  auto, o loading, e o preenchimento com um auto do SIF novo e um do legado (campos do auto, prazo para
+  cumprimento, ciência, considerações mascaradas, sugestões do Relatório de Vistoria), sem apagar o que o
+  relator digitou;
+- a prorrogação: o período começa depois do prazo do auto e nunca termina em dia sem expediente;
 - o estado do formulário, o cliente da API (erros, 429, sem conexão) e os componentes de admissibilidade e de
   geração do voto.
 

@@ -1,24 +1,46 @@
-<a class="pular" href="#conteudo">Pular para o formulário</a>
-<header class="topo">
+<app-acesso />
+<a class="pular" href="#conteudo" [attr.inert]="bloqueado()">Pular para o formulário</a>
+<header class="topo" [attr.inert]="bloqueado()">
   <div class="topo-interno">
     <a class="marca" href="https://sauliiin.github.io/jurisprudencia-juntas/site_publico/">
       <span class="marca-omni">OmniAI</span> · Voto assistente
     </a>
-    <button
-      type="button"
-      class="botao pequeno"
-      [attr.aria-label]="
-        'Tema ' + nomesDosTemas[tema.atual()] + '; mudar para ' + nomesDosTemas[tema.proximo()]
-      "
-      [title]="'Mudar para o tema ' + nomesDosTemas[tema.proximo()]"
-      (click)="tema.alternar()"
-    >
-      Tema: {{ nomesDosTemas[tema.atual()] }}
-    </button>
+    <span class="botoes">
+      @if (acesso.perfil(); as perfil) {
+        <button
+          type="button"
+          class="botao pequeno"
+          [title]="
+            perfil === 'servidor'
+              ? 'Trocar o acesso e apagar o login do SIF guardado neste navegador'
+              : 'Trocar o acesso'
+          "
+          (click)="acesso.trocar()"
+        >
+          {{
+            perfil === 'servidor'
+              ? 'Servidor' + (acesso.login() ? ' · ' + acesso.login()!.usuario : '')
+              : 'Usuário externo'
+          }}
+          · Trocar acesso
+        </button>
+      }
+      <button
+        type="button"
+        class="botao pequeno"
+        [attr.aria-label]="
+          'Tema ' + nomesDosTemas[tema.atual()] + '; mudar para ' + nomesDosTemas[tema.proximo()]
+        "
+        [title]="'Mudar para o tema ' + nomesDosTemas[tema.proximo()]"
+        (click)="tema.alternar()"
+      >
+        Tema: {{ nomesDosTemas[tema.atual()] }}
+      </button>
+    </span>
   </div>
 </header>
 
-<main id="conteudo" class="conteudo">
+<main id="conteudo" class="conteudo" [attr.inert]="bloqueado()">
   <div class="apresentacao">
     <h1>Voto de 1ª instância</h1>
     <p>
@@ -41,7 +63,7 @@
   <app-secao-gerar />
 </main>
 
-<footer class="rodape">
+<footer class="rodape" [attr.inert]="bloqueado()">
   <div class="rodape-interno">
     <h2>Privacidade</h2>
     <ul>
@@ -51,11 +73,16 @@
         são gravados e o conteúdo não é registrado em log.
       </li>
       <li>
+        Servidor da PBH: o login do SIF fica só neste navegador e vai à API apenas na busca dos
+        autos, que o usa no login e o descarta, sem gravar nem registrar.
+      </li>
+      <li>
         Ao modelo de linguagem vai só texto, com CPF, CNPJ, telefone e e-mail trocados por
         marcadores. O nome do fiscal nunca entra no voto.
       </li>
       <li>
-        Nada do formulário é guardado, a não ser junta, relator e dias marcados, neste navegador.
+        Nada do formulário é guardado, a não ser a junta, o tipo de acesso e o login do SIF, neste
+        navegador.
       </li>
     </ul>
     <p>

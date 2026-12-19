@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+
+import { Acesso } from './acesso';
 
 import { SecaoAdmissibilidade } from './secoes/admissibilidade';
 import { SecaoAutos } from './secoes/autos';
@@ -9,6 +18,7 @@ import { SecaoGerar } from './secoes/gerar';
 import { SecaoMerito } from './secoes/merito';
 import { SecaoPrecedentes } from './secoes/precedentes';
 import { SecaoProcesso } from './secoes/processo';
+import { AcessoService } from './servicos/acesso.service';
 import { VotoStore } from './servicos/voto.store';
 import { NOMES_DOS_TEMAS, TemaService } from './tema';
 
@@ -16,6 +26,7 @@ import { NOMES_DOS_TEMAS, TemaService } from './tema';
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    Acesso,
     SecaoProcesso,
     SecaoAutos,
     SecaoConsideracoes,
@@ -32,6 +43,9 @@ import { NOMES_DOS_TEMAS, TemaService } from './tema';
 export class App implements OnInit {
   private readonly store = inject(VotoStore);
   protected readonly tema = inject(TemaService);
+  protected readonly acesso = inject(AcessoService);
+  /** Com a janela de acesso aberta, o resto da página não recebe foco nem cliques. */
+  protected readonly bloqueado = computed(() => (this.acesso.janela() ? '' : null));
   protected readonly nomesDosTemas = NOMES_DOS_TEMAS;
   protected readonly erroDeCarga = signal<string | null>(null);
 

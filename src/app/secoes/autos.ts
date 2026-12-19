@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 
+import { FORMATO_DO_NUMERO, numeroValido } from '../dominio/cabecalho';
 import { ehAutoDeNotificacao } from '../dominio/prorrogacao';
 import { FormatoDoAuto } from '../dominio/tempestividade';
+import { AcessoService } from '../servicos/acesso.service';
 import { ApiRelator } from '../servicos/api-relator.service';
 import { arquivosDe, mensagemDeErro, valorDe } from '../servicos/mensagens';
 import { AutoEditavel, VotoStore } from '../servicos/voto.store';
@@ -22,6 +24,12 @@ const ROTULO_DO_PRAZO: Record<FormatoDoAuto, string> = {
         <span class="numero" aria-hidden="true">2</span>
         <h2 id="titulo-autos">Autos</h2>
       </header>
+      @if (acesso.buscaNoSif()) {
+        <p class="ajuda">
+          Servidor: use “Buscar no SIF” na seção 1 para preencher os autos do assunto. Se precisar,
+          envie o PDF ou inclua um auto à mão.
+        </p>
+      }
       <p class="ajuda">
         Envie o PDF de cada auto (SIF novo ou legado). O arquivo é lido em memória na API e
         descartado em seguida; o nome do autuado e o do fiscal não voltam. Confira e corrija os
@@ -64,9 +72,15 @@ const ROTULO_DO_PRAZO: Record<FormatoDoAuto, string> = {
                 Número
                 <input
                   type="text"
+                  maxlength="13"
+                  placeholder="20260108588AT"
+                  [attr.aria-invalid]="numeroErrado(auto.numero)"
                   [value]="auto.numero"
                   (input)="alterar(auto, 'numero', $event)"
                 />
+                @if (numeroErrado(auto.numero)) {
+                  <span class="erro-campo">{{ formato }}</span>
+                }
               </label>
               <label class="campo">
                 Data da constatação
@@ -136,6 +150,8 @@ const ROTULO_DO_PRAZO: Record<FormatoDoAuto, string> = {
 })
 export class SecaoAutos {
   protected readonly store = inject(VotoStore);
+  protected readonly acesso = inject(AcessoService);
+  protected readonly formato = FORMATO_DO_NUMERO;
   protected readonly rotuloDoPrazo = ROTULO_DO_PRAZO;
   private readonly api = inject(ApiRelator);
   protected readonly lendo = signal(0);
@@ -166,6 +182,11 @@ export class SecaoAutos {
   }
 
   protected readonly ehNotificacao = ehAutoDeNotificacao;
+
+  /** Número digitado fora do formato (13 caracteres: 11 dígitos e 2 letras). */
+  protected numeroErrado(numero: string): boolean {
+    return numero.trim() !== '' && !numeroValido(numero);
+  }
 
   protected alterarCumprimento(auto: AutoEditavel, evento: Event): void {
     const dias = Number.parseInt(valorDe(evento), 10);

@@ -64,6 +64,16 @@ export function numerosDeAuto(texto: string): string[] {
   return [...new Set(achados.map((n) => n.toUpperCase()))];
 }
 
+/** O número do auto: ano (4), sequência (7) e tipo (2 letras), 13 caracteres: 20260108588AT. */
+export const NUMERO_DO_AUTO = /^\d{11}[A-Z]{2}$/;
+
+export function numeroValido(numero: string): boolean {
+  return NUMERO_DO_AUTO.test(numero.trim().toUpperCase());
+}
+
+export const FORMATO_DO_NUMERO =
+  'O número do auto tem 13 caracteres: 11 dígitos e 2 letras (ex.: 20260108588AT).';
+
 export function lerCabecalho(texto: string): Cabecalho {
   const valores: Record<Campo, string> = {
     relator: '',

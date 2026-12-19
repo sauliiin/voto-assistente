@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { Pedido } from '../dominio/cabecalho';
+import { AutoDoSifResumo } from '../dominio/sif';
 import { environment } from '../../environments/environment';
 
 export interface AutoLido {
@@ -17,6 +18,16 @@ export interface AutoLido {
   prazo_defesa_dias: number | null;
   /** Prazo para cumprimento das exigências; só no auto de notificação (AN). */
   prazo_cumprimento_dias?: number | null;
+}
+
+/** Um auto buscado no SIF: os campos do PDF, a ciência e as considerações da vistoria. */
+export interface AutoDoSif extends AutoDoSifResumo {
+  auto: AutoLido | null;
+  trechos_sugeridos: TrechoOcultar[];
+}
+
+export interface RespostaSif {
+  autos: AutoDoSif[];
 }
 
 export type MotivoOcultar = 'denunciante' | 'fiscal' | 'servidor';
@@ -150,6 +161,13 @@ export class ErroDaApi extends Error {
 export class ApiRelator {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.api}/api`;
+
+  /** Busca no SIF com o login do servidor; a senha vai só nesta requisição, por HTTPS. */
+  buscarNoSif(usuario: string, senha: string, autos: string[]): Promise<RespostaSif> {
+    return this.pedir(
+      this.http.post<RespostaSif>(`${this.base}/relator/sif/autos`, { usuario, senha, autos }),
+    );
+  }
 
   lerAuto(pdf: File): Promise<AutoLido> {
     return this.enviarPdf<AutoLido>('relator/auto', pdf);
