@@ -25,14 +25,7 @@ import {
   pendencias,
 } from '../dominio/voto';
 import { escreverArgumentos, lerArgumentos } from '../dominio/argumentos';
-import {
-  AutoLido,
-  Decisao,
-  Fundamento,
-  MotivoOcultar,
-  RespostaFundamentos,
-  TipoArgumento,
-} from './api-relator.service';
+import { AutoLido, MotivoOcultar, RespostaFundamentos, TipoArgumento } from './api-relator.service';
 
 export interface AutoEditavel {
   id: number;
@@ -56,12 +49,6 @@ export interface TrechoEmRevisao {
   trecho: string;
   motivo: MotivoOcultar;
   estado: 'pendente' | 'aceito' | 'descartado';
-}
-
-/** O fundamento como a IA sugeriu, com a decisão e o parágrafo que o relator pode mudar. */
-export interface FundamentoEditavel extends Fundamento {
-  decisaoDaIa: Decisao;
-  usar: boolean;
 }
 
 export interface CorrecaoDoPrazo {
@@ -140,15 +127,22 @@ export class VotoStore {
   readonly argumentos = computed(() => lerArgumentos(this.argumentosTexto()));
   readonly observacaoDoResumo = signal<string | null>(null);
 
-  readonly fundamentos = signal<FundamentoEditavel[]>([]);
+  /** A fundamentação do mérito num só bloco, editável; cada linha vira um parágrafo do voto. */
+  readonly fundamentacao = signal('');
+  /** O que a IA comparou: a decisão sugerida por pedido, os argumentos e os precedentes. */
+  readonly analiseDoMerito = signal<RespostaFundamentos | null>(null);
   readonly avisoDosFundamentos = signal<string | null>(null);
-  readonly diasSugeridos = signal<number | null>(null);
-  /** Os argumentos como estavam quando a fundamentação foi pedida. */
-  private readonly argumentosFundamentados = signal<string[] | null>(null);
-  /** Os argumentos mudaram depois da fundamentação. */
+  /** Os dias de prorrogação mais concedidos nos precedentes. */
+  readonly diasSugeridos = computed(() => this.analiseDoMerito()?.sugestao.dias ?? null);
+  /** Os argumentos e as considerações como estavam quando a fundamentação foi pedida. */
+  private readonly casoFundamentado = signal<string | null>(null);
+  private readonly caso = computed(() =>
+    [...this.argumentos(), this.consideracoes().trim()].join('\n'),
+  );
+  /** Os argumentos ou as considerações mudaram depois da fundamentação. */
   readonly fundamentosDesatualizados = computed(() => {
-    const feitos = this.argumentosFundamentados();
-    return feitos !== null && feitos.join('\n') !== this.argumentos().join('\n');
+    const feito = this.casoFundamentado();
+    return feito !== null && feito !== this.caso();
   });
 
   readonly ciencia = signal<DataIso | ''>('');
@@ -269,9 +263,10 @@ export class VotoStore {
       dispositivo,
       data: hoje(),
       pedido: this.pedido(),
-      fundamentos: this.fundamentos()
-        .filter((f) => f.usar)
-        .map((f) => f.paragrafo),
+      fundamentos: this.fundamentacao()
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean),
     };
   });
 
@@ -388,42 +383,25 @@ export class VotoStore {
     this.observacaoDoResumo.set(observacao);
   }
 
-  /** A fundamentação sugerida; a decisão de cada argumento já vai para o dispositivo. */
-  definirFundamentos(resposta: RespostaFundamentos, argumentos: string[]): void {
-    this.argumentosFundamentados.set(argumentos);
-    this.fundamentos.set(
-      resposta.fundamentos.map((f) => ({
-        ...f,
-        decisaoDaIa: f.decisao,
-        usar: !!f.paragrafo.trim(),
-      })),
-    );
+  /** A fundamentação sugerida; a decisão de cada pedido já vai para o dispositivo. */
+  definirFundamentos(resposta: RespostaFundamentos): void {
+    this.casoFundamentado.set(this.caso());
+    this.analiseDoMerito.set(resposta);
+    this.fundamentacao.set(resposta.texto);
     this.avisoDosFundamentos.set(resposta.aviso);
-    this.diasSugeridos.set(resposta.sugestao.dias);
     this.aplicarDecisoes();
   }
 
-  alterarFundamento(
-    indice: number,
-    mudanca: Partial<Pick<FundamentoEditavel, 'decisao' | 'paragrafo' | 'usar'>>,
-  ): void {
-    this.fundamentos.update((lista) =>
-      lista.map((f, i) => (i === indice ? { ...f, ...mudanca } : f)),
-    );
-    if (mudanca.decisao) {
-      this.aplicarDecisoes();
-    }
-  }
-
   /**
-   * Leva as decisões dos argumentos ao dispositivo: acolhido um argumento de cancelamento, os autos
-   * são cancelados; acolhido um de prazo (e nenhum de cancelamento), o prazo é prorrogado pelos dias
-   * mais concedidos nos precedentes. Nada acolhido: indefiro. Defesa não conhecida não muda.
+   * Leva a decisão sugerida ao dispositivo: acolhido o cancelamento, os autos são cancelados;
+   * acolhido o prazo (e não o cancelamento), o prazo é prorrogado pelos dias mais concedidos nos
+   * precedentes. Nada acolhido: indefiro. Defesa não conhecida não muda.
    */
   aplicarDecisoes(): void {
-    if (!this.podeConhecer()) return;
-    const acolhe = (alvo: Fundamento['alvo']) =>
-      this.fundamentos().some((f) => f.alvo === alvo && f.decisao === 'acolher');
+    const analise = this.analiseDoMerito();
+    if (!analise || !this.podeConhecer()) return;
+    const acolhe = (alvo: string) =>
+      analise.decisoes.some((d) => d.alvo === alvo && d.decisao === 'acolher');
     const cancelar = acolhe('cancelamento');
     const prorrogar = !cancelar && acolhe('prazo');
     this.dispositivo.set(cancelar || prorrogar ? 'defiro' : 'indefiro');
@@ -431,7 +409,7 @@ export class VotoStore {
       autos.map((a) => ({
         ...a,
         cancelar,
-        prorrogar: prorrogar ? (this.diasSugeridos() ?? 0) : null,
+        prorrogar: prorrogar ? (analise.sugestao.dias ?? 0) : null,
       })),
     );
   }

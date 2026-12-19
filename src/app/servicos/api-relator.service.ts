@@ -53,25 +53,40 @@ export interface PrecedenteCitado {
 export type Decisao = 'acolher' | 'rejeitar';
 
 /** Um argumento da defesa: a contagem dos precedentes, a decisão sugerida e o parágrafo. */
-export interface Fundamento {
+export type Alvo = 'cancelamento' | 'prazo';
+
+/** Um argumento da defesa comparado com os já julgados; só os com precedente igual vão à IA. */
+export interface ArgumentoAnalisado {
+  n: number;
   argumento: string;
-  alvo: 'cancelamento' | 'prazo';
+  alvo: Alvo;
   tipos: string[];
+  igual: boolean;
+  enviado: boolean;
   precedentes: number;
+  acolhidos: number;
+  enfrentado: boolean;
+}
+
+/** A decisão sugerida para um pedido, pela maioria dos votos com considerações parecidas. */
+export interface DecisaoDoPedido {
+  alvo: Alvo;
+  votos: number;
   acolhidos: number;
   semelhantes: number;
   semelhantes_acolhidos: number;
   tendencia: Decisao;
   decisao: Decisao;
   diverge: boolean;
-  motivo_divergencia: string | null;
-  paragrafo: string;
-  fontes: PrecedenteCitado[];
-  vade_mecum: string[];
 }
 
 export interface RespostaFundamentos {
-  fundamentos: Fundamento[];
+  texto: string;
+  decisoes: DecisaoDoPedido[];
+  motivo_divergencia: string | null;
+  argumentos: ArgumentoAnalisado[];
+  fontes: PrecedenteCitado[];
+  vade_mecum: string[];
   sugestao: { cancelar: boolean; prorrogar: boolean; dias: number | null };
   aviso: string | null;
 }
