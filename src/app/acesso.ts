@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  signal,
   afterRenderEffect,
   inject,
   viewChild,
@@ -60,16 +61,35 @@ import { AcessoService } from './servicos/acesso.service';
                   [value]="acesso.login()?.usuario ?? ''"
                 />
               </label>
-              <label class="campo">
-                Senha
-                <input
-                  #senha
-                  name="senha"
-                  type="password"
-                  autocomplete="current-password"
-                  required
-                />
-              </label>
+              <div class="campo">
+                <label for="senha-sif">Senha</label>
+                <div class="com-olho">
+                  <input
+                    #senha
+                    id="senha-sif"
+                    name="senha"
+                    [type]="mostrarSenha() ? 'text' : 'password'"
+                    autocomplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="olho"
+                    [attr.aria-label]="mostrarSenha() ? 'Ocultar a senha' : 'Mostrar a senha'"
+                    [attr.aria-pressed]="mostrarSenha()"
+                    [title]="mostrarSenha() ? 'Ocultar a senha' : 'Mostrar a senha'"
+                    (click)="mostrarSenha.set(!mostrarSenha())"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                      <circle cx="12" cy="12" r="3" />
+                      @if (mostrarSenha()) {
+                        <path d="M4 4l16 16" />
+                      }
+                    </svg>
+                  </button>
+                </div>
+              </div>
               <div class="botoes">
                 <button type="submit" class="botao primario">Salvar e continuar</button>
                 <button type="button" class="botao" (click)="acesso.trocar()">Voltar</button>
@@ -138,14 +158,57 @@ import { AcessoService } from './servicos/acesso.service';
       color: var(--muted);
       font-size: 0.925rem;
     }
+    .ajuda {
+      margin: 0 0 16px;
+    }
     form {
       display: grid;
       gap: 12px;
+    }
+    .com-olho {
+      position: relative;
+    }
+    .com-olho input {
+      padding-right: 44px;
+    }
+    .olho {
+      position: absolute;
+      top: 50%;
+      right: 6px;
+      transform: translateY(-50%);
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+    }
+    .olho:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
+    }
+    .olho:focus-visible {
+      box-shadow: var(--focus);
+      outline: none;
+    }
+    .olho svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
   `,
 })
 export class Acesso {
   protected readonly acesso = inject(AcessoService);
+  protected readonly mostrarSenha = signal(false);
   private readonly caixa = viewChild<ElementRef<HTMLElement>>('caixa');
 
   constructor() {
@@ -160,6 +223,7 @@ export class Acesso {
   protected entrar(evento: Event, usuario: string, senha: string): void {
     evento.preventDefault();
     if (usuario.trim() && senha) {
+      this.mostrarSenha.set(false);
       this.acesso.entrar({ usuario, senha });
     }
   }

@@ -158,7 +158,7 @@ O endereço da API fica em [`src/environments/`](src/environments/).
 
 ## Testes e qualidade
 
-100 testes unitários cobrem:
+102 testes unitários cobrem:
 
 - a tempestividade: vencimento em fim de semana, feriado emendado, virada de ano,
   autos com prazos diferentes e prazo impresso diferente da tabela;
