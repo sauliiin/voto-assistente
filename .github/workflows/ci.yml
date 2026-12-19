@@ -36,6 +36,10 @@ jobs:
       - name: Build de produção
         run: npx ng build --base-href /voto-assistente/
 
+      - name: Mantém os arquivos da versão publicada
+        if: github.ref == 'refs/heads/main'
+        run: ./scripts/manter-versao-anterior.sh "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}" dist/voto-assistente/browser
+
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
