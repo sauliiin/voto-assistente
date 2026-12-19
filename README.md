@@ -66,8 +66,8 @@ flowchart LR
 - **API:** as rotas `POST /api/relator/*` do
   [jurisprudencia-juntas](https://github.com/sauliiin/jurisprudencia-juntas#relator-assistente-api), numa função
   Lambda própria, com a leitura dos PDFs feita pelo pacote
-  [`autos_pbh`](https://github.com/sauliiin/jurisprudencia-extrator/tree/main/autos_pbh). Os precedentes vêm da
-  busca do mesmo acervo.
+  [`autos_pbh`](https://github.com/sauliiin/jurisprudencia-extrator/tree/main/autos_pbh). Os precedentes vêm de
+  `GET /api/relator/precedentes`, na função que tem o índice do acervo.
 - **Publicação:** GitHub Actions roda formatação, testes e build e publica no GitHub Pages.
 
 ## Privacidade
