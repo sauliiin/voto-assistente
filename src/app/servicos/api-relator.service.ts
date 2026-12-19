@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { Pedido } from '../dominio/cabecalho';
 import { environment } from '../../environments/environment';
 
 export interface AutoLido {
@@ -37,24 +38,51 @@ export interface RespostaResumo {
 
 export type GrupoResultado = 'deferido' | 'indeferido' | 'nao_conhecido';
 
-export interface Precedente {
+/** Um voto citado como fonte: o trecho da análise de mérito e o desfecho do pedido. */
+export interface PrecedenteCitado {
+  id: string;
   file_id: string;
-  nome_arquivo: string;
-  instancia: string;
+  protocolo: string;
   data: string | null;
-  resultado: string | null;
+  desfecho: 'cancelado' | 'mantido' | 'prorrogado' | 'prazo negado';
+  trecho: string;
   drive_view_url: string | null;
 }
 
-export interface Precedentes {
-  consulta: string;
-  contagem: Record<GrupoResultado, number>;
-  casos: Precedente[];
+export interface ArgumentoComum {
+  tipo: string;
+  rotulo: string;
+  votos: number;
+  acolhidos: number;
+  exemplo: PrecedenteCitado | null;
 }
 
-interface ResultadoBusca {
-  items: Precedente[];
+/** Para um alvo do pedido (cancelamento ou prazo): quantos acolheram e os argumentos mais comuns. */
+export interface Painel {
+  alvo: 'cancelamento' | 'prazo';
+  votos: number;
+  acolhidos: number;
+  dias_mais_comuns: number | null;
+  argumentos: ArgumentoComum[];
+}
+
+export interface CasoPrecedente {
+  file_id: string;
+  protocolo: string;
+  data: string | null;
+  resultado: string | null;
+  grupo: GrupoResultado;
+  drive_view_url: string | null;
+}
+
+/** Votos de 1ª instância com o mesmo pedido e a mesma infração. */
+export interface Precedentes {
+  contagem: Record<GrupoResultado, number>;
+  filtro: GrupoResultado | null;
+  /** Votos no filtro escolhido (todos, se nenhum). */
   total: number;
+  casos: CasoPrecedente[];
+  paineis: Painel[];
 }
 
 /** Erro da API com a mensagem do corpo padronizado ({"erro": {"mensagem": ...}}). */
@@ -65,37 +93,6 @@ export class ErroDaApi extends Error {
   ) {
     super(message);
   }
-}
-
-const STOPWORDS = new Set([
-  'de',
-  'da',
-  'do',
-  'das',
-  'dos',
-  'em',
-  'no',
-  'na',
-  'nos',
-  'nas',
-  'ou',
-  'e',
-  'a',
-  'o',
-  'para',
-  'com',
-  'sem',
-  'por',
-]);
-
-/** As primeiras palavras significativas da infração, para a busca por todas as palavras. */
-export function consultaDaInfracao(infracao: string, maximo = 6): string {
-  const palavras = infracao
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .split(/\s+/)
-    .filter((p) => p.length > 2 && !STOPWORDS.has(p));
-  return palavras.slice(0, maximo).join(' ');
 }
 
 @Injectable({ providedIn: 'root' })
@@ -119,30 +116,20 @@ export class ApiRelator {
     );
   }
 
-  /** Contagem por resultado e os cinco casos mais parecidos, só para consulta do relator. */
-  async precedentes(infracao: string): Promise<Precedentes> {
-    const consulta = consultaDaInfracao(infracao);
-    const buscar = (resultado: string, limit: number) =>
-      this.pedir(
-        this.http.get<ResultadoBusca>(`${this.base}/search`, {
-          params: new HttpParams({ fromObject: { q: consulta, modo: 'words', resultado, limit } }),
-        }),
-      );
-    const [casos, deferido, indeferido, naoConhecido] = await Promise.all([
-      buscar('todos', 5),
-      buscar('deferido', 1),
-      buscar('indeferido', 1),
-      buscar('nao_conhecido', 1),
-    ]);
-    return {
-      consulta,
-      contagem: {
-        deferido: deferido.total,
-        indeferido: indeferido.total,
-        nao_conhecido: naoConhecido.total,
-      },
-      casos: casos.items,
-    };
+  /** Uma página dos precedentes com o mesmo pedido e a mesma infração, filtrada pelo resultado. */
+  precedentes(
+    infracao: string,
+    pedido: Pedido,
+    filtro: GrupoResultado | null = null,
+    inicio = 0,
+  ): Promise<Precedentes> {
+    const params: Record<string, string | number> = { infracao, pedido, inicio };
+    if (filtro) params['resultado'] = filtro;
+    return this.pedir(
+      this.http.get<Precedentes>(`${this.base}/relator/precedentes`, {
+        params: new HttpParams({ fromObject: params }),
+      }),
+    );
   }
 
   private enviarPdf<T>(rota: string, pdf: File): Promise<T> {

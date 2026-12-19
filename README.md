@@ -23,7 +23,7 @@ relator**. A tempestividade é calculada em código, com memória de cálculo, e
 | 3. Considerações fiscais | Coladas pelo relator. Ao colar, CPF, telefone e e-mail são mascarados no navegador e a IA sugere trechos do fiscal, de servidores e do denunciante; o relator aceita, corrige ou descarta cada um, e os aceitos viram `XXXXXX` |
 | 4. Defesa | Texto colado e/ou PDF lido no navegador, com OCR nas páginas digitalizadas. A IA lista os argumentos; a lista é editável e reordenável |
 | 5. Admissibilidade | Tempestividade calculada em código, com memória de cálculo por auto, e as perguntas encadeadas de legitimidade e representação |
-| 6. Precedentes | Decisões do [acervo público das Juntas](https://github.com/sauliiin/jurisprudencia-juntas) com as palavras da infração, só para consulta |
+| 6. Precedentes | Só votos de 1ª instância do [acervo público das Juntas](https://github.com/sauliiin/jurisprudencia-juntas) com o mesmo pedido e a mesma infração. Os totais de deferidas, indeferidas e não conhecidas são filtros clicáveis; para cada pedido, os argumentos mais comuns e quanto cada um foi acolhido. Só para consulta |
 | 7. Mérito e dispositivo | Só as opções coerentes com a admissibilidade; autos cancelados marcados um a um |
 | 8. Voto | Lista do que falta e o botão "Baixar voto (.docx)", gerado no navegador |
 
