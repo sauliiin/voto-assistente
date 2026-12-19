@@ -86,7 +86,9 @@ export function alternarFiltro(
       }
       @if (resultado(); as r) {
         <p class="filtros">
-          Pedido de <strong>{{ pedidos[pedidoBuscado()] }}</strong>:
+          <span
+            >Pedido de <strong>{{ pedidos[pedidoBuscado()] }}</strong>:</span
+          >
           @for (f of filtros; track f.grupo) {
             <button
               type="button"
