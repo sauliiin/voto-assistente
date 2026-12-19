@@ -8,6 +8,16 @@ Solicitante: FULANA DE TAL/BELTRANO DE TAL
 Assunto: Cancelamento do(s) auto(s) n° 20260000001AN`;
 
 describe('lerCabecalho', () => {
+  it('aceita o rótulo "Solicitante/Interessado", como vem do sistema', () => {
+    const lido = lerCabecalho(
+      'Relator(a): RELATOR\n\nProtocolo n°: 31.00000000/2026-00 – DIRF-P\n\n' +
+        'Solicitante/Interessado: PESSOA/EMPRESA LTDA\n\nAssunto: cancelamento do(s) auto(s) n° 20260000001AT',
+    );
+    expect(lido.processo).toBe('31.00000000/2026-00 – DIRF-P');
+    expect(lido.interessado).toBe('PESSOA/EMPRESA LTDA');
+    expect(lido.numeros).toEqual(['20260000001AT']);
+  });
+
   it('separa cada campo do texto colado', () => {
     expect(lerCabecalho(COLADO)).toEqual({
       relator: 'RELATORA DE TESTE',

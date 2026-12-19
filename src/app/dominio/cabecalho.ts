@@ -33,7 +33,7 @@ export interface Cabecalho {
 type Campo = 'relator' | 'processo' | 'interessado' | 'assunto';
 
 const ROTULO =
-  /(relator(?:\(a\)|a)?|protocolo(?:\s+n\s*[º°o.]*)?|processo(?:\s+n\s*[º°o.]*)?|solicitante|interessad[oa](?:\(a\))?|assunto)\s*:/giu;
+  /(relator(?:\(a\)|a)?|protocolo(?:\s+n\s*[º°o.]*)?|processo(?:\s+n\s*[º°o.]*)?|solicitante(?:\s*\/\s*interessad[oa](?:\(a\))?)?|interessad[oa](?:\(a\))?|assunto)\s*:/giu;
 
 function campoDoRotulo(rotulo: string): Campo {
   const r = rotulo.toLowerCase();
