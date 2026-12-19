@@ -8,9 +8,10 @@ Site que ajuda o relator das Juntas Integradas de Julgamento Fiscal de Belo Hori
 
 **[sauliiin.github.io/voto-assistente](https://sauliiin.github.io/voto-assistente/)**
 
-O relator envia o PDF do auto, cola ou extrai as considerações fiscais e a defesa, responde a três perguntas
-sobre legitimidade e escolhe o dispositivo. A IA lê, resume e sugere o que ocultar; **quem decide é o
-relator**. A tempestividade é calculada em código, com memória de cálculo, e o mérito nunca passa pelo modelo.
+O relator cola os dados do processo, envia o PDF do auto, cola as considerações fiscais e a defesa e responde a
+três perguntas sobre legitimidade. A IA lê, resume, sugere o que ocultar e escreve a fundamentação do mérito
+seguindo a maioria dos precedentes com o mesmo pedido e a mesma infração; **quem decide é o relator**. A
+tempestividade é calculada em código, com memória de cálculo, e nunca passa pelo modelo.
 
 ![Formulário do voto](docs/tela-inicio.png)
 
@@ -21,11 +22,12 @@ relator**. A tempestividade é calculada em código, com memória de cálculo, e
 | 1. Dados do processo | Junta nº (guardada no navegador) e, num só campo, relator, protocolo, solicitante e assunto colados de uma vez, como aparecem no sistema; o site separa cada campo, reconhece no assunto o pedido (cancelamento, prazo ou os dois) e escreve o assunto com vírgulas, "e" e ponto final |
 | 2. Autos | O PDF de cada auto (SIF novo ou legado) é lido pela API: número, infração, dispositivo, lei, local, data da constatação e prazo de defesa impresso. Tudo editável; dá para incluir auto sem PDF |
 | 3. Considerações fiscais | Coladas pelo relator. Ao colar, CPF, telefone e e-mail são mascarados no navegador e a IA sugere trechos do fiscal, de servidores e do denunciante; o relator aceita, corrige ou descarta cada um, e os aceitos viram `XXXXXX` |
-| 4. Defesa | Texto colado e/ou PDF lido no navegador, com OCR nas páginas digitalizadas. A IA lista os argumentos; a lista é editável e reordenável |
+| 4. Defesa | Texto colado e/ou PDF lido no navegador, com OCR nas páginas digitalizadas. A IA lista os argumentos num só bloco ("1 - …"), editável no próprio campo |
 | 5. Admissibilidade | Tempestividade calculada em código, com memória de cálculo por auto, e as perguntas encadeadas de legitimidade e representação |
 | 6. Precedentes | Só votos de 1ª instância do [acervo público das Juntas](https://github.com/sauliiin/jurisprudencia-juntas) com o mesmo pedido e a mesma infração. Os totais de deferidas, indeferidas e não conhecidas são filtros clicáveis; para cada pedido, os argumentos mais comuns e quanto cada um foi acolhido. Só para consulta |
-| 7. Mérito e dispositivo | Só as opções coerentes com a admissibilidade; autos cancelados marcados um a um |
-| 8. Voto | Lista do que falta e o botão "Baixar voto (.docx)", gerado no navegador |
+| 7. Mérito | A IA escreve um parágrafo por argumento, acolhendo ou rejeitando conforme a maioria dos precedentes com o mesmo pedido e a mesma infração, comparando a defesa e as considerações fiscais com as dos casos mais parecidos. Cada argumento mostra a contagem, a decisão (que o relator troca), o parágrafo editável e os precedentes usados |
+| 8. Dispositivo | Vem das decisões do mérito: cada auto é mantido, cancelado ou tem o prazo prorrogado (com os dias mais concedidos nos precedentes). Só as opções coerentes com a admissibilidade |
+| 9. Voto | Lista do que falta e o botão "Baixar voto (.docx)", gerado no navegador |
 
 <table>
   <tr>
@@ -130,8 +132,7 @@ Word sem apagar os marcadores:
 | `{tempestividade}` | Frase da tempestividade, com datas e prazo, ou a justificativa da correção |
 | `{#irregular}…{/irregular}` `{#ilegitima}…{/ilegitima}` | Parágrafos que só aparecem nesses casos |
 | `{merito}` `{dispositivo}` `{dataExtenso}` | Abertura do mérito, dispositivo e data por extenso |
-
-A fundamentação do mérito fica em branco no .docx: é escrita pelo relator.
+| `{#fundamentos}{texto}{/fundamentos}` | Os parágrafos do mérito marcados "Usar no voto"; sem nenhum, fica o marcador amarelo "FUNDAMENTAÇÃO DA 1ª INSTÂNCIA" para o relator escrever |
 
 ## Como rodar
 

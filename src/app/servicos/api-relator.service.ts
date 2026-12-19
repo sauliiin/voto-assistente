@@ -46,7 +46,41 @@ export interface PrecedenteCitado {
   data: string | null;
   desfecho: 'cancelado' | 'mantido' | 'prorrogado' | 'prazo negado';
   trecho: string;
+  consideracoes: string;
   drive_view_url: string | null;
+}
+
+export type Decisao = 'acolher' | 'rejeitar';
+
+/** Um argumento da defesa: a contagem dos precedentes, a decisão sugerida e o parágrafo. */
+export interface Fundamento {
+  argumento: string;
+  alvo: 'cancelamento' | 'prazo';
+  tipos: string[];
+  precedentes: number;
+  acolhidos: number;
+  semelhantes: number;
+  semelhantes_acolhidos: number;
+  tendencia: Decisao;
+  decisao: Decisao;
+  diverge: boolean;
+  motivo_divergencia: string | null;
+  paragrafo: string;
+  fontes: PrecedenteCitado[];
+  vade_mecum: string[];
+}
+
+export interface RespostaFundamentos {
+  fundamentos: Fundamento[];
+  sugestao: { cancelar: boolean; prorrogar: boolean; dias: number | null };
+  aviso: string | null;
+}
+
+export interface PedidoFundamentos {
+  infracao: string;
+  pedido: Pedido;
+  argumentos: string[];
+  consideracoes: string;
 }
 
 export interface ArgumentoComum {
@@ -113,6 +147,13 @@ export class ApiRelator {
   resumir(defesa: string, consideracoes: string): Promise<RespostaResumo> {
     return this.pedir(
       this.http.post<RespostaResumo>(`${this.base}/relator/resumo`, { defesa, consideracoes }),
+    );
+  }
+
+  /** Decisão e parágrafo de cada argumento, a partir dos precedentes (a IA redige). */
+  fundamentos(pedido: PedidoFundamentos): Promise<RespostaFundamentos> {
+    return this.pedir(
+      this.http.post<RespostaFundamentos>(`${this.base}/relator/fundamentos`, pedido),
     );
   }
 

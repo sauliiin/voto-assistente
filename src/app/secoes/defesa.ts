@@ -1,21 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 
 import { mascarar } from '../dominio/mascara';
-import { ApiRelator, TipoArgumento } from '../servicos/api-relator.service';
+import { ApiRelator } from '../servicos/api-relator.service';
 import { LeitorPdf, Progresso } from '../servicos/leitor-pdf.service';
 import { arquivosDe, mensagemDeErro, valorDe } from '../servicos/mensagens';
-import { ArgumentoEditavel, VotoStore } from '../servicos/voto.store';
+import { VotoStore } from '../servicos/voto.store';
 
 export const MAX_DEFESA = 20_000;
-
-const TIPOS: Record<TipoArgumento | 'manual', string> = {
-  merito: 'mérito',
-  formal: 'formal',
-  prazo: 'prazo',
-  pessoal: 'pessoal',
-  pedido: 'pedido',
-  manual: 'incluído à mão',
-};
 
 @Component({
   selector: 'app-secao-defesa',
@@ -86,60 +77,19 @@ const TIPOS: Record<TipoArgumento | 'manual', string> = {
         <p class="aviso atencao">{{ observacao }}</p>
       }
 
-      <h3>Argumentos para o voto</h3>
+      <label class="campo">
+        Argumentos para o voto
+        <textarea
+          [rows]="linhas()"
+          placeholder="1 - Alega que o lote já foi limpo.&#10;2 - Requer mais prazo."
+          [value]="store.argumentosTexto()"
+          (input)="store.argumentosTexto.set(valor($event))"
+        ></textarea>
+      </label>
       <p class="ajuda">
-        A IA só lista o que a defesa alega. Edite, reordene, exclua ou inclua itens.
+        A IA só lista o que a defesa alega. Edite à vontade: um argumento por linha, começando pelo
+        número.
       </p>
-      <ol class="lista">
-        @for (
-          a of store.argumentos();
-          track a.id;
-          let i = $index, primeiro = $first, ultimo = $last
-        ) {
-          <li class="item">
-            <div class="item-cabecalho">
-              <span class="botoes">
-                <strong>{{ i + 1 }}</strong>
-                <span class="selo">{{ tipos[a.tipo] }}</span>
-              </span>
-              <span class="botoes">
-                <button
-                  type="button"
-                  class="botao pequeno"
-                  [disabled]="primeiro"
-                  [attr.aria-label]="'Subir o argumento ' + (i + 1)"
-                  (click)="store.moverArgumento(a.id, -1)"
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  class="botao pequeno"
-                  [disabled]="ultimo"
-                  [attr.aria-label]="'Descer o argumento ' + (i + 1)"
-                  (click)="store.moverArgumento(a.id, 1)"
-                >
-                  ↓
-                </button>
-                <button type="button" class="botao pequeno" (click)="store.removerArgumento(a.id)">
-                  Excluir
-                </button>
-              </span>
-            </div>
-            <textarea
-              rows="2"
-              [attr.aria-label]="'Argumento ' + (i + 1)"
-              [value]="a.texto"
-              (input)="alterar(a, $event)"
-            ></textarea>
-          </li>
-        }
-      </ol>
-      <div class="botoes">
-        <button type="button" class="botao" (click)="store.adicionarArgumento()">
-          Incluir argumento
-        </button>
-      </div>
     </section>
   `,
 })
@@ -147,7 +97,6 @@ export class SecaoDefesa {
   protected readonly store = inject(VotoStore);
   private readonly api = inject(ApiRelator);
   private readonly leitor = inject(LeitorPdf);
-  protected readonly tipos = TIPOS;
   protected readonly limite = MAX_DEFESA;
   protected readonly valor = valorDe;
   protected readonly progresso = signal<Progresso | null>(null);
@@ -157,6 +106,10 @@ export class SecaoDefesa {
 
   protected readonly tamanho = computed(() => this.store.textoDaDefesa().length);
   protected readonly grandeDemais = computed(() => this.tamanho() > MAX_DEFESA);
+  /** O campo cresce com o texto, até 14 linhas. */
+  protected readonly linhas = computed(() =>
+    Math.min(14, Math.max(3, this.store.argumentosTexto().split('\n').length + 1)),
+  );
 
   protected textoDoProgresso(): string {
     const p = this.progresso();
@@ -202,9 +155,5 @@ export class SecaoDefesa {
     } finally {
       this.resumindo.set(false);
     }
-  }
-
-  protected alterar(a: ArgumentoEditavel, evento: Event): void {
-    this.store.alterarArgumento(a.id, valorDe(evento));
   }
 }

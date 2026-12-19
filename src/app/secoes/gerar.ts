@@ -23,7 +23,7 @@ export function nomeDoArquivo(processo: string): string {
   template: `
     <section class="secao" aria-labelledby="titulo-gerar">
       <header>
-        <span class="numero" aria-hidden="true">8</span>
+        <span class="numero" aria-hidden="true">9</span>
         <h2 id="titulo-gerar">Voto</h2>
       </header>
       @if (store.pendencias().length > 0) {

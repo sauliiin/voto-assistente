@@ -1,4 +1,5 @@
 /** Texto do voto: as frases que dependem das escolhas do relator e os dados do template .docx. */
+import type { Pedido } from './cabecalho';
 import { DataIso, dataPorExtenso, formatarData } from './datas';
 import { SituacaoLegitimidade, admitePorLegitimidade } from './legitimidade';
 
@@ -11,6 +12,8 @@ export interface AutoDoVoto {
   local: string;
   dataLavratura: DataIso | '';
   cancelar: boolean;
+  /** Dias de prorrogação do prazo para cumprimento; null se não houver. */
+  prorrogar: number | null;
 }
 
 /** A conclusão sobre o prazo: calculada ou corrigida pelo relator, com justificativa. */
@@ -38,6 +41,9 @@ export interface EntradaDoVoto {
   legitimidade: SituacaoLegitimidade;
   dispositivo: OpcaoDispositivo;
   data: DataIso;
+  pedido: Pedido | null;
+  /** Os parágrafos da fundamentação do mérito, na ordem. */
+  fundamentos: string[];
 }
 
 const ROMANOS: [number, string][] = [
@@ -142,6 +148,27 @@ export function fraseMerito(dispositivo: OpcaoDispositivo, parcial: boolean): st
   }
 }
 
+/** Autos atendidos: cancelados ou com o prazo prorrogado (o cancelamento prevalece). */
+function atendidos(autos: AutoDoVoto[]): number {
+  return autos.filter((a) => a.cancelar || (a.prorrogar ?? 0) > 0).length;
+}
+
+function doAuto(numeros: string[]): string {
+  return numeros.length === 1 ? `do auto ${numeros[0]}` : `dos autos ${enumerar(numeros)}`;
+}
+
+/** "prorrogado por 90 dias o prazo para cumprimento do auto A", agrupando os autos pelos dias. */
+function prorrogacoes(autos: AutoDoVoto[]): string[] {
+  const porDias = new Map<number, string[]>();
+  for (const a of autos) {
+    if (a.cancelar || !a.prorrogar || a.prorrogar <= 0) continue;
+    porDias.set(a.prorrogar, [...(porDias.get(a.prorrogar) ?? []), a.numero]);
+  }
+  return [...porDias].map(
+    ([dias, numeros]) => `prorrogado por ${dias} dias o prazo para cumprimento ${doAuto(numeros)}`,
+  );
+}
+
 function autosCancelados(numeros: string[]): { artigo: string; lista: string } {
   return numeros.length === 1
     ? { artigo: 'o auto', lista: numeros[0] }
@@ -152,6 +179,7 @@ export function fraseDispositivo(
   dispositivo: OpcaoDispositivo,
   autos: AutoDoVoto[],
   motivos: string[],
+  pedido: Pedido | null = null,
 ): string {
   const cancelados = autos.filter((a) => a.cancelar).map((a) => a.numero);
   const { artigo, lista } = autosCancelados(cancelados);
@@ -161,10 +189,25 @@ export function fraseDispositivo(
     case 'nao_conheco_cancelo_de_oficio':
       return `Pelo exposto, NÃO CONHEÇO DA DEFESA, contudo, de ofício, cancelo ${artigo} ${lista}.`;
     case 'defiro': {
-      const parcial = cancelados.length < autos.length;
-      const restando =
-        cancelados.length === 1 ? 'restando cancelado o auto' : 'restando cancelados os autos';
-      return `Pelo exposto, CONHEÇO DA DEFESA e DEFIRO ${parcial ? 'PARCIALMENTE ' : ''}o pedido, ${restando} ${lista}.`;
+      const parcial = atendidos(autos) < autos.length ? 'PARCIALMENTE ' : '';
+      const partes = [
+        ...(cancelados.length === 0
+          ? []
+          : [
+              cancelados.length === 1
+                ? `cancelado o auto ${lista}`
+                : `cancelados os autos ${lista}`,
+            ]),
+        ...prorrogacoes(autos),
+      ];
+      const restando = `restando ${enumerar(partes)}`;
+      if (cancelados.length > 0) {
+        return `Pelo exposto, CONHEÇO DA DEFESA e DEFIRO ${parcial}o pedido, ${restando}.`;
+      }
+      if (pedido === 'ambos') {
+        return `Pelo exposto, CONHEÇO DA DEFESA, INDEFIRO o pedido de cancelamento e DEFIRO ${parcial}o pedido de prorrogação de prazo, ${restando}.`;
+      }
+      return `Pelo exposto, CONHEÇO DA DEFESA e DEFIRO ${parcial}o pedido de prorrogação de prazo, ${restando}.`;
     }
     case 'indefiro':
       return 'Pelo exposto, CONHEÇO DA DEFESA e INDEFIRO o pedido.';
@@ -186,9 +229,9 @@ export function pendencias(e: EntradaDoVoto): string[] {
   if (!opcoesDeDispositivo(motivos.length === 0).includes(e.dispositivo)) {
     faltas.push('O dispositivo não combina com a admissibilidade da defesa.');
   }
-  const exigeCancelados =
-    e.dispositivo === 'defiro' || e.dispositivo === 'nao_conheco_cancelo_de_oficio';
-  if (exigeCancelados && !e.autos.some((a) => a.cancelar))
+  if (e.dispositivo === 'defiro' && atendidos(e.autos) === 0)
+    faltas.push('Marque, em cada auto deferido, o cancelamento ou os dias de prorrogação.');
+  if (e.dispositivo === 'nao_conheco_cancelo_de_oficio' && !e.autos.some((a) => a.cancelar))
     faltas.push('Marque os autos cancelados.');
   if (!e.junta.trim()) faltas.push('Informe a junta.');
   if (!e.relator.trim()) faltas.push('Falta o relator nos dados do processo.');
@@ -209,7 +252,6 @@ export function assuntoPadrao(autos: AutoDoVoto[]): string {
 /** Os dados que o template modelo_voto_1a_instancia.docx espera. */
 export function dadosDoTemplate(e: EntradaDoVoto): Record<string, unknown> {
   const motivos = motivosDoNaoConhecimento(e.prazo, e.legitimidade);
-  const cancelados = e.autos.filter((a) => a.cancelar).length;
   const datas = [
     ...new Set(e.autos.map((a) => a.dataLavratura).filter((d): d is DataIso => d !== '')),
   ];
@@ -237,8 +279,15 @@ export function dadosDoTemplate(e: EntradaDoVoto): Record<string, unknown> {
     tempestividade: fraseTempestividade(e.prazo),
     irregular: e.legitimidade === 'irregular',
     ilegitima: e.legitimidade === 'ilegitima',
-    merito: fraseMerito(e.dispositivo, e.dispositivo === 'defiro' && cancelados < e.autos.length),
-    dispositivo: fraseDispositivo(e.dispositivo, e.autos, motivos),
+    merito: fraseMerito(
+      e.dispositivo,
+      e.dispositivo === 'defiro' && atendidos(e.autos) < e.autos.length,
+    ),
+    fundamentos: e.fundamentos
+      .map((p) => p.replace(/\s+/g, ' ').trim())
+      .filter(Boolean)
+      .map((texto) => ({ texto })),
+    dispositivo: fraseDispositivo(e.dispositivo, e.autos, motivos, e.pedido),
     dataExtenso: dataPorExtenso(e.data),
     relator: e.relator.trim(),
   };

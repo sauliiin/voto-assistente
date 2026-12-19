@@ -131,25 +131,81 @@ describe('VotoStore', () => {
     expect(store.textoDaDefesa()).toBe('colado\n\ndo pdf');
   });
 
-  it('reordena, edita e exclui argumentos', () => {
+  it('os argumentos do resumo viram um bloco numerado e editável', () => {
     store.definirArgumentos(
       [
-        { texto: 'A', tipo: 'merito' },
-        { texto: 'B', tipo: 'pedido' },
+        { texto: 'Alega que limpou o lote', tipo: 'merito' },
+        { texto: 'Pede mais prazo', tipo: 'pedido' },
       ],
       null,
     );
-    const [a, b] = store.argumentos();
-    store.moverArgumento(b.id, -1);
-    store.moverArgumento(b.id, -1);
-    expect(store.argumentos().map((x) => x.texto)).toEqual(['B', 'A']);
-    store.alterarArgumento(a.id, 'A editado');
-    store.removerArgumento(b.id);
-    store.adicionarArgumento();
-    expect(store.argumentos().map((x) => [x.texto, x.tipo])).toEqual([
-      ['A editado', 'merito'],
-      ['', 'manual'],
+    expect(store.argumentosTexto()).toBe('1 - Alega que limpou o lote\n2 - Pede mais prazo');
+    store.argumentosTexto.set('1 - Alega que limpou o lote\n2 - Pede 90 dias\n3 - Tem licença');
+    expect(store.argumentos()).toEqual(['Alega que limpou o lote', 'Pede 90 dias', 'Tem licença']);
+  });
+
+  it('as decisões da fundamentação vão para o dispositivo', () => {
+    store.adicionarAuto('a.pdf', AUTO);
+    store.adicionarAuto('b.pdf', { ...AUTO, numero_auto: '20260001235AN' });
+    store.ciencia.set('2026-04-06');
+    store.protocolo.set('2026-04-10');
+    store.respostas.set({ peloAutuado: true, comprovouPoderes: null, comprovouVinculo: null });
+    store.argumentosTexto.set('1 - Alega que limpou\n2 - Pede prazo');
+    const base = {
+      tipos: [],
+      precedentes: 10,
+      acolhidos: 2,
+      semelhantes: 0,
+      semelhantes_acolhidos: 0,
+      tendencia: 'rejeitar' as const,
+      diverge: false,
+      motivo_divergencia: null,
+      fontes: [],
+      vade_mecum: [],
+    };
+    store.definirFundamentos(
+      {
+        fundamentos: [
+          {
+            ...base,
+            argumento: 'Alega que limpou',
+            alvo: 'cancelamento',
+            decisao: 'rejeitar',
+            paragrafo: 'Não procede.',
+          },
+          {
+            ...base,
+            argumento: 'Pede prazo',
+            alvo: 'prazo',
+            decisao: 'acolher',
+            paragrafo: 'Cabe prazo.',
+          },
+        ],
+        sugestao: { cancelar: false, prorrogar: true, dias: 90 },
+        aviso: null,
+      },
+      store.argumentos(),
+    );
+    expect(store.dispositivo()).toBe('defiro');
+    expect(store.autos().map((a) => [a.cancelar, a.prorrogar])).toEqual([
+      [false, 90],
+      [false, 90],
     ]);
+    expect(store.entrada()?.fundamentos).toEqual(['Não procede.', 'Cabe prazo.']);
+
+    store.alterarFundamento(0, { decisao: 'acolher' });
+    expect(store.autos().map((a) => [a.cancelar, a.prorrogar])).toEqual([
+      [true, null],
+      [true, null],
+    ]);
+    store.alterarFundamento(0, { decisao: 'rejeitar' });
+    store.alterarFundamento(1, { decisao: 'rejeitar', usar: false });
+    expect(store.dispositivo()).toBe('indefiro');
+    expect(store.entrada()?.fundamentos).toEqual(['Não procede.']);
+
+    expect(store.fundamentosDesatualizados()).toBe(false);
+    store.argumentosTexto.set('1 - Alega que limpou');
+    expect(store.fundamentosDesatualizados()).toBe(true);
   });
 
   it('com tudo preenchido, monta os dados do template', () => {

@@ -6,6 +6,7 @@ import { SecaoConsideracoes } from './secoes/consideracoes';
 import { SecaoDefesa } from './secoes/defesa';
 import { SecaoDispositivo } from './secoes/dispositivo';
 import { SecaoGerar } from './secoes/gerar';
+import { SecaoMerito } from './secoes/merito';
 import { SecaoPrecedentes } from './secoes/precedentes';
 import { SecaoProcesso } from './secoes/processo';
 import { VotoStore } from './servicos/voto.store';
@@ -21,6 +22,7 @@ import { NOMES_DOS_TEMAS, TemaService } from './tema';
     SecaoDefesa,
     SecaoAdmissibilidade,
     SecaoPrecedentes,
+    SecaoMerito,
     SecaoDispositivo,
     SecaoGerar,
   ],

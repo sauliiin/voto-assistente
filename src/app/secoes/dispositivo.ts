@@ -1,12 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 import { OpcaoDispositivo } from '../dominio/voto';
-import { VotoStore } from '../servicos/voto.store';
+import { AutoEditavel, VotoStore } from '../servicos/voto.store';
+
+type DecisaoDoAuto = 'manter' | 'cancelar' | 'prorrogar';
 
 const ROTULOS: Record<OpcaoDispositivo, string> = {
   nao_conheco: 'Não conheço da defesa',
   nao_conheco_cancelo_de_oficio: 'Não conheço da defesa e cancelo auto(s) de ofício',
-  defiro: 'Conheço e defiro (total ou parcialmente)',
+  defiro: 'Conheço e defiro (cancelamento ou prazo, total ou parcialmente)',
   indefiro: 'Conheço e indefiro',
 };
 
@@ -16,11 +18,12 @@ const ROTULOS: Record<OpcaoDispositivo, string> = {
   template: `
     <section class="secao" aria-labelledby="titulo-dispositivo">
       <header>
-        <span class="numero" aria-hidden="true">7</span>
-        <h2 id="titulo-dispositivo">Mérito e dispositivo</h2>
+        <span class="numero" aria-hidden="true">8</span>
+        <h2 id="titulo-dispositivo">Dispositivo</h2>
       </header>
       <p class="ajuda">
-        O mérito é seu: o site só oferece as opções que combinam com a admissibilidade da seção 5.
+        Vem das decisões da seção 7 e pode ser mudado aqui. Só aparecem as opções que combinam com a
+        admissibilidade da seção 5.
         {{
           store.podeConhecer()
             ? 'A defesa pode ser conhecida.'
@@ -41,7 +44,43 @@ const ROTULOS: Record<OpcaoDispositivo, string> = {
           </label>
         }
       </fieldset>
-      @if (pedeCancelados()) {
+      @if (store.dispositivo() === 'defiro') {
+        <fieldset>
+          <legend>Cada auto</legend>
+          @for (auto of store.autos(); track auto.id; let i = $index) {
+            <div class="auto-decisao" role="radiogroup" [attr.aria-label]="nome(auto.numero, i)">
+              <strong>{{ nome(auto.numero, i) }}</strong>
+              @for (o of opcoes; track o.valor) {
+                <label class="opcao">
+                  <input
+                    type="radio"
+                    [name]="'auto-' + auto.id"
+                    [checked]="decisaoDoAuto(auto) === o.valor"
+                    (change)="decidir(auto, o.valor)"
+                  />
+                  {{ o.rotulo }}
+                </label>
+              }
+              @if (decisaoDoAuto(auto) === 'prorrogar') {
+                <label class="opcao">
+                  por
+                  <input
+                    type="number"
+                    min="1"
+                    max="365"
+                    class="dias"
+                    [attr.aria-label]="'Dias de prorrogação do ' + nome(auto.numero, i)"
+                    [value]="auto.prorrogar || ''"
+                    (input)="dias(auto, $event)"
+                  />
+                  dias
+                </label>
+              }
+            </div>
+          }
+        </fieldset>
+      }
+      @if (store.dispositivo() === 'nao_conheco_cancelo_de_oficio') {
         <fieldset>
           <legend>Autos cancelados</legend>
           @for (auto of store.autos(); track auto.id; let i = $index) {
@@ -49,9 +88,11 @@ const ROTULOS: Record<OpcaoDispositivo, string> = {
               <input
                 type="checkbox"
                 [checked]="auto.cancelar"
-                (change)="store.alterarAuto(auto.id, { cancelar: marcado($event) })"
+                (change)="
+                  store.alterarAuto(auto.id, { cancelar: marcado($event), prorrogar: null })
+                "
               />
-              {{ auto.numero || 'Auto ' + (i + 1) }}
+              {{ nome(auto.numero, i) }}
             </label>
           } @empty {
             <p class="ajuda">Nenhum auto informado.</p>
@@ -60,15 +101,54 @@ const ROTULOS: Record<OpcaoDispositivo, string> = {
       }
     </section>
   `,
+  styles: `
+    .auto-decisao {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-2) var(--s-4);
+      padding: var(--s-2) 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .auto-decisao strong {
+      flex: 1 1 100%;
+    }
+    .opcao input.dias {
+      width: 80px;
+      margin-top: 0;
+    }
+  `,
 })
 export class SecaoDispositivo {
   protected readonly store = inject(VotoStore);
   protected readonly rotulos = ROTULOS;
 
-  protected readonly pedeCancelados = computed(() => {
-    const d = this.store.dispositivo();
-    return d === 'defiro' || d === 'nao_conheco_cancelo_de_oficio';
-  });
+  protected readonly opcoes: { valor: DecisaoDoAuto; rotulo: string }[] = [
+    { valor: 'manter', rotulo: 'Manter' },
+    { valor: 'cancelar', rotulo: 'Cancelar' },
+    { valor: 'prorrogar', rotulo: 'Prorrogar o prazo' },
+  ];
+
+  protected nome(numero: string, i: number): string {
+    return numero ? `Auto ${numero}` : `Auto ${i + 1}`;
+  }
+
+  protected decisaoDoAuto(auto: AutoEditavel): DecisaoDoAuto {
+    if (auto.cancelar) return 'cancelar';
+    return auto.prorrogar === null ? 'manter' : 'prorrogar';
+  }
+
+  protected decidir(auto: AutoEditavel, decisao: DecisaoDoAuto): void {
+    this.store.alterarAuto(auto.id, {
+      cancelar: decisao === 'cancelar',
+      prorrogar: decisao === 'prorrogar' ? (this.store.diasSugeridos() ?? 0) : null,
+    });
+  }
+
+  protected dias(auto: AutoEditavel, evento: Event): void {
+    const n = Number((evento.target as HTMLInputElement).value);
+    this.store.alterarAuto(auto.id, { prorrogar: Number.isInteger(n) && n > 0 ? n : 0 });
+  }
 
   protected marcado(evento: Event): boolean {
     return (evento.target as HTMLInputElement).checked;

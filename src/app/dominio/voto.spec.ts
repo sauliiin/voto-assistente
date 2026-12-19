@@ -36,6 +36,7 @@ const AUTOS: AutoDoVoto[] = [
     local: 'RUA A, 10',
     dataLavratura: '2026-11-10',
     cancelar: true,
+    prorrogar: null,
   },
   {
     numero: '20260000002AN',
@@ -43,6 +44,7 @@ const AUTOS: AutoDoVoto[] = [
     local: 'RUA A, 10',
     dataLavratura: '2026-11-10',
     cancelar: false,
+    prorrogar: null,
   },
 ];
 
@@ -58,6 +60,8 @@ const ENTRADA: EntradaDoVoto = {
   prazo: PRAZO,
   legitimidade: 'legitima',
   dispositivo: 'defiro',
+  pedido: 'cancelamento',
+  fundamentos: ['Quanto à alegação de que limpou o lote,  não assiste razão.', ' '],
   data: '2026-12-18',
 };
 
@@ -131,6 +135,38 @@ describe('frases do voto', () => {
       'Pelo exposto, NÃO CONHEÇO DA DEFESA, contudo, de ofício, cancelo o auto 20260000001AI.',
     );
   });
+
+  it('prorrogação de prazo, sozinha, com cancelamento ou no pedido duplo', () => {
+    const [a, b] = AUTOS;
+    const prorrogados = [
+      { ...a, cancelar: false, prorrogar: 90 },
+      { ...b, cancelar: false, prorrogar: 90 },
+    ];
+    expect(fraseDispositivo('defiro', prorrogados, [], 'prazo')).toBe(
+      'Pelo exposto, CONHEÇO DA DEFESA e DEFIRO o pedido de prorrogação de prazo, restando prorrogado ' +
+        'por 90 dias o prazo para cumprimento dos autos 20260000001AI e 20260000002AN.',
+    );
+    expect(
+      fraseDispositivo('defiro', [prorrogados[0], { ...b, prorrogar: null }], [], 'ambos'),
+    ).toBe(
+      'Pelo exposto, CONHEÇO DA DEFESA, INDEFIRO o pedido de cancelamento e DEFIRO PARCIALMENTE o ' +
+        'pedido de prorrogação de prazo, restando prorrogado por 90 dias o prazo para cumprimento do ' +
+        'auto 20260000001AI.',
+    );
+    expect(
+      fraseDispositivo(
+        'defiro',
+        [
+          { ...a, cancelar: true },
+          { ...b, prorrogar: 60 },
+        ],
+        [],
+      ),
+    ).toBe(
+      'Pelo exposto, CONHEÇO DA DEFESA e DEFIRO o pedido, restando cancelado o auto 20260000001AI e ' +
+        'prorrogado por 60 dias o prazo para cumprimento do auto 20260000002AN.',
+    );
+  });
 });
 
 describe('dados do template e pendências', () => {
@@ -154,6 +190,9 @@ describe('dados do template e pendências', () => {
       dataExtenso: '18 de dezembro de 2026',
     });
     expect(dados['merito']).toContain('parcial razão');
+    expect(dados['fundamentos']).toEqual([
+      { texto: 'Quanto à alegação de que limpou o lote, não assiste razão.' },
+    ]);
   });
 
   it('sem pendências quando está completo', () => {
@@ -172,7 +211,7 @@ describe('dados do template e pendências', () => {
       'Falta o protocolo nos dados do processo.',
       'Inclua os argumentos da defesa.',
       'O dispositivo não combina com a admissibilidade da defesa.',
-      'Marque os autos cancelados.',
+      'Marque, em cada auto deferido, o cancelamento ou os dias de prorrogação.',
     ]);
   });
 });
@@ -184,6 +223,7 @@ describe('assuntoPadrao', () => {
     local: '',
     dataLavratura: '',
     cancelar: false,
+    prorrogar: null,
   });
 
   it('cita os autos quando o assunto fica em branco', () => {
