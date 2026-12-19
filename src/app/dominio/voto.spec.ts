@@ -136,6 +136,26 @@ describe('frases do voto', () => {
     );
   });
 
+  it('prorrogação com o período calculado', () => {
+    const [, b] = AUTOS;
+    const periodo = { inicio: '2026-10-27', fim: '2027-04-26' };
+    expect(fraseDispositivo('defiro', [{ ...b, prorrogar: 180, periodo }], [], 'prazo')).toBe(
+      'Pelo exposto, CONHEÇO DA DEFESA e DEFIRO o pedido de prorrogação de prazo, restando ' +
+        'prorrogado por 180 dias, de 27/10/2026 a 26/04/2027, o prazo para cumprimento do auto ' +
+        '20260000002AN.',
+    );
+  });
+
+  it('prorrogação sem o período pede a ciência e o prazo do auto', () => {
+    const [, b] = AUTOS;
+    const faltas = pendencias({
+      ...ENTRADA,
+      dispositivo: 'defiro',
+      autos: [{ ...b, cancelar: false, prorrogar: 180, periodo: null }],
+    });
+    expect(faltas.join(' ')).toContain('informe a data da ciência e o prazo para cumprimento');
+  });
+
   it('prorrogação de prazo, sozinha, com cancelamento ou no pedido duplo', () => {
     const [a, b] = AUTOS;
     const prorrogados = [

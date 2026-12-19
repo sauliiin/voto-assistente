@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
+import { formatarData } from '../dominio/datas';
+import { ehAutoDeNotificacao } from '../dominio/prorrogacao';
 import { OpcaoDispositivo } from '../dominio/voto';
 import { AutoEditavel, VotoStore } from '../servicos/voto.store';
 
@@ -50,7 +52,7 @@ const ROTULOS: Record<OpcaoDispositivo, string> = {
           @for (auto of store.autos(); track auto.id; let i = $index) {
             <div class="auto-decisao" role="radiogroup" [attr.aria-label]="nome(auto.numero, i)">
               <strong>{{ nome(auto.numero, i) }}</strong>
-              @for (o of opcoes; track o.valor) {
+              @for (o of opcoesDoAuto(auto); track o.valor) {
                 <label class="opcao">
                   <input
                     type="radio"
@@ -75,6 +77,7 @@ const ROTULOS: Record<OpcaoDispositivo, string> = {
                   />
                   dias
                 </label>
+                <p class="ajuda periodo">{{ periodo(auto) }}</p>
               }
             </div>
           }
@@ -113,6 +116,10 @@ const ROTULOS: Record<OpcaoDispositivo, string> = {
     .auto-decisao strong {
       flex: 1 1 100%;
     }
+    .periodo {
+      flex: 1 1 100%;
+      margin: 0;
+    }
     .opcao input.dias {
       width: 80px;
       margin-top: 0;
@@ -128,6 +135,31 @@ export class SecaoDispositivo {
     { valor: 'cancelar', rotulo: 'Cancelar' },
     { valor: 'prorrogar', rotulo: 'Prorrogar o prazo' },
   ];
+
+  /** "Prorrogar o prazo" só no auto de notificação (AN): só ele tem prazo para cumprimento. */
+  protected opcoesDoAuto(auto: AutoEditavel): { valor: DecisaoDoAuto; rotulo: string }[] {
+    return ehAutoDeNotificacao(auto.numero)
+      ? this.opcoes
+      : this.opcoes.filter((o) => o.valor !== 'prorrogar');
+  }
+
+  /** "Prazo do auto: 15 dias, de 11/10/2026 a 26/10/2026. Prorrogação: de 27/10/2026 a 26/04/2027." */
+  protected periodo(auto: AutoEditavel): string {
+    const p = this.store.prorrogacoes().get(auto.id);
+    if (p) {
+      return (
+        `Prazo do auto: ${p.prazoDoAuto} dias, de ${formatarData(p.inicioDoAuto)} a ` +
+        `${formatarData(p.fimDoAuto)}. Prorrogação: de ${formatarData(p.inicio)} a ` +
+        `${formatarData(p.fim)}.`
+      );
+    }
+    if (!this.store.ciencia())
+      return 'Informe a data da ciência (seção 5) para calcular o período.';
+    if (!auto.prazoCumprimento) {
+      return 'Informe, na seção 2, o prazo para cumprimento das exigências do auto.';
+    }
+    return 'Informe os dias de prorrogação.';
+  }
 
   protected nome(numero: string, i: number): string {
     return numero ? `Auto ${numero}` : `Auto ${i + 1}`;

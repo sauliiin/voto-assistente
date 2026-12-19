@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 
+import { ehAutoDeNotificacao } from '../dominio/prorrogacao';
 import { FormatoDoAuto } from '../dominio/tempestividade';
 import { ApiRelator } from '../servicos/api-relator.service';
 import { arquivosDe, mensagemDeErro, valorDe } from '../servicos/mensagens';
@@ -94,6 +95,18 @@ const ROTULO_DO_PRAZO: Record<FormatoDoAuto, string> = {
                   (input)="alterarPrazo(auto, $event)"
                 />
               </label>
+              @if (ehNotificacao(auto.numero)) {
+                <label class="campo">
+                  Prazo para cumprimento das exigências (dias)
+                  <input
+                    type="number"
+                    min="1"
+                    max="3650"
+                    [value]="auto.prazoCumprimento ?? ''"
+                    (input)="alterarCumprimento(auto, $event)"
+                  />
+                </label>
+              }
               <label class="campo largo">
                 Infração
                 <textarea
@@ -150,6 +163,15 @@ export class SecaoAutos {
     evento: Event,
   ): void {
     this.store.alterarAuto(auto.id, { [campo]: valorDe(evento) });
+  }
+
+  protected readonly ehNotificacao = ehAutoDeNotificacao;
+
+  protected alterarCumprimento(auto: AutoEditavel, evento: Event): void {
+    const dias = Number.parseInt(valorDe(evento), 10);
+    this.store.alterarAuto(auto.id, {
+      prazoCumprimento: Number.isFinite(dias) && dias > 0 ? dias : null,
+    });
   }
 
   protected alterarPrazo(auto: AutoEditavel, evento: Event): void {

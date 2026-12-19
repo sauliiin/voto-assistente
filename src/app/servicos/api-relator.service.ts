@@ -15,6 +15,8 @@ export interface AutoLido {
   local_constatacao: string;
   data_lavratura: string | null;
   prazo_defesa_dias: number | null;
+  /** Prazo para cumprimento das exigências; só no auto de notificação (AN). */
+  prazo_cumprimento_dias?: number | null;
 }
 
 export type MotivoOcultar = 'denunciante' | 'fiscal' | 'servidor';

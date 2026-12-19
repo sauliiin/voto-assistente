@@ -25,6 +25,7 @@ import {
   pendencias,
 } from '../dominio/voto';
 import { escreverArgumentos, lerArgumentos } from '../dominio/argumentos';
+import { Prorrogacao, calcularProrrogacao, ehAutoDeNotificacao } from '../dominio/prorrogacao';
 import { AutoLido, MotivoOcultar, RespostaFundamentos, TipoArgumento } from './api-relator.service';
 
 export interface AutoEditavel {
@@ -39,6 +40,8 @@ export interface AutoEditavel {
   local: string;
   dataLavratura: DataIso | '';
   prazoDias: number | null;
+  /** Prazo para cumprimento das exigências, em dias; só no auto de notificação (AN). */
+  prazoCumprimento: number | null;
   cancelar: boolean;
   /** Dias de prorrogação; 0 quando escolhida sem os dias, null quando não há. */
   prorrogar: number | null;
@@ -158,6 +161,22 @@ export class VotoStore {
   readonly tabelaDePrazos = signal<TabelaDePrazos | null>(null);
   readonly calendario = signal<Calendario>({ dias: [] });
 
+  /** O período de cada prorrogação, por auto: começa depois do prazo do auto, nunca em dia sem expediente. */
+  readonly prorrogacoes = computed(() => {
+    const periodos = new Map<number, Prorrogacao>();
+    for (const a of this.autos()) {
+      if (a.cancelar || !ehAutoDeNotificacao(a.numero)) continue;
+      const p = calcularProrrogacao(
+        this.ciencia(),
+        a.prazoCumprimento,
+        a.prorrogar,
+        this.semExpediente(),
+      );
+      if (p) periodos.set(a.id, p);
+    }
+    return periodos;
+  });
+
   readonly semExpediente = computed(() => {
     const dias = new Map<string, string>();
     for (const d of this.calendario().dias) dias.set(d.data, d.descricao);
@@ -255,6 +274,7 @@ export class VotoStore {
         dataLavratura: a.dataLavratura,
         cancelar: a.cancelar,
         prorrogar: a.prorrogar,
+        periodo: this.prorrogacoes().get(a.id) ?? null,
       })),
       consideracoes: this.consideracoes(),
       argumentos: this.argumentos(),
@@ -331,6 +351,7 @@ export class VotoStore {
       local: lido?.local_constatacao ?? '',
       dataLavratura: lido?.data_lavratura ?? '',
       prazoDias: lido?.prazo_defesa_dias ?? null,
+      prazoCumprimento: lido?.prazo_cumprimento_dias ?? null,
       cancelar: false,
       prorrogar: null,
     };
@@ -403,13 +424,15 @@ export class VotoStore {
     const acolhe = (alvo: string) =>
       analise.decisoes.some((d) => d.alvo === alvo && d.decisao === 'acolher');
     const cancelar = acolhe('cancelamento');
-    const prorrogar = !cancelar && acolhe('prazo');
+    // Só o auto de notificação (AN) tem prazo para cumprimento a prorrogar.
+    const prorrogar =
+      !cancelar && acolhe('prazo') && this.autos().some((a) => ehAutoDeNotificacao(a.numero));
     this.dispositivo.set(cancelar || prorrogar ? 'defiro' : 'indefiro');
     this.autos.update((autos) =>
       autos.map((a) => ({
         ...a,
         cancelar,
-        prorrogar: prorrogar ? (analise.sugestao.dias ?? 0) : null,
+        prorrogar: prorrogar && ehAutoDeNotificacao(a.numero) ? (analise.sugestao.dias ?? 0) : null,
       })),
     );
   }

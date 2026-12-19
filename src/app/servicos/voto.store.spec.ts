@@ -146,7 +146,11 @@ describe('VotoStore', () => {
 
   it('a decisão sugerida vai para o dispositivo e o texto para o voto', () => {
     store.adicionarAuto('a.pdf', AUTO);
-    store.adicionarAuto('b.pdf', { ...AUTO, numero_auto: '20260001235AN' });
+    store.adicionarAuto('b.pdf', {
+      ...AUTO,
+      numero_auto: '20260001235AN',
+      prazo_cumprimento_dias: 30,
+    });
     store.ciencia.set('2026-04-06');
     store.protocolo.set('2026-04-10');
     store.respostas.set({ peloAutuado: true, comprovouPoderes: null, comprovouVinculo: null });
@@ -174,10 +178,20 @@ describe('VotoStore', () => {
     };
     store.definirFundamentos(resposta);
     expect(store.dispositivo()).toBe('defiro');
+    // Só o auto de notificação (AN) tem prazo para cumprimento a prorrogar.
     expect(store.autos().map((a) => [a.cancelar, a.prorrogar])).toEqual([
-      [false, 90],
+      [false, null],
       [false, 90],
     ]);
+    // Ciência 06/04 + 30 dias: o auto vence 06/05; a prorrogação vai de 07/05 a 04/08.
+    expect(store.entrada()?.autos[1].periodo).toEqual({
+      prazoDoAuto: 30,
+      inicioDoAuto: '2026-04-07',
+      fimDoAuto: '2026-05-06',
+      dias: 90,
+      inicio: '2026-05-07',
+      fim: '2026-08-04',
+    });
     expect(store.entrada()?.fundamentos).toEqual(['Não procede a limpeza.', 'Cabe prazo.']);
 
     store.fundamentacao.set('Primeiro.\nSegundo.\n\n');

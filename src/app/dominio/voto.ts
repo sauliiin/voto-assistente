@@ -14,6 +14,8 @@ export interface AutoDoVoto {
   cancelar: boolean;
   /** Dias de prorrogação do prazo para cumprimento; null se não houver. */
   prorrogar: number | null;
+  /** O período da prorrogação, calculado da ciência e do prazo do auto; null se faltar dado. */
+  periodo?: { inicio: DataIso; fim: DataIso } | null;
 }
 
 /** A conclusão sobre o prazo: calculada ou corrigida pelo relator, com justificativa. */
@@ -157,15 +159,25 @@ function doAuto(numeros: string[]): string {
   return numeros.length === 1 ? `do auto ${numeros[0]}` : `dos autos ${enumerar(numeros)}`;
 }
 
-/** "prorrogado por 90 dias o prazo para cumprimento do auto A", agrupando os autos pelos dias. */
+/**
+ * "prorrogado por 90 dias, de 27/10/2026 a 25/01/2027, o prazo para cumprimento do auto A",
+ * agrupando os autos com os mesmos dias e o mesmo período.
+ */
 function prorrogacoes(autos: AutoDoVoto[]): string[] {
-  const porDias = new Map<number, string[]>();
+  const grupos = new Map<string, { dias: number; periodo: string; numeros: string[] }>();
   for (const a of autos) {
     if (a.cancelar || !a.prorrogar || a.prorrogar <= 0) continue;
-    porDias.set(a.prorrogar, [...(porDias.get(a.prorrogar) ?? []), a.numero]);
+    const periodo = a.periodo
+      ? `, de ${formatarData(a.periodo.inicio)} a ${formatarData(a.periodo.fim)},`
+      : '';
+    const chave = `${a.prorrogar}${periodo}`;
+    const grupo = grupos.get(chave) ?? { dias: a.prorrogar, periodo, numeros: [] };
+    grupo.numeros.push(a.numero);
+    grupos.set(chave, grupo);
   }
-  return [...porDias].map(
-    ([dias, numeros]) => `prorrogado por ${dias} dias o prazo para cumprimento ${doAuto(numeros)}`,
+  return [...grupos.values()].map(
+    (g) =>
+      `prorrogado por ${g.dias} dias${g.periodo} o prazo para cumprimento ${doAuto(g.numeros)}`,
   );
 }
 
@@ -231,6 +243,15 @@ export function pendencias(e: EntradaDoVoto): string[] {
   }
   if (e.dispositivo === 'defiro' && atendidos(e.autos) === 0)
     faltas.push('Marque, em cada auto deferido, o cancelamento ou os dias de prorrogação.');
+  if (e.dispositivo === 'defiro') {
+    for (const a of e.autos) {
+      if (!a.cancelar && (a.prorrogar ?? 0) > 0 && !a.periodo) {
+        faltas.push(
+          `Para calcular a prorrogação do auto ${a.numero}, informe a data da ciência e o prazo para cumprimento das exigências.`,
+        );
+      }
+    }
+  }
   if (e.dispositivo === 'nao_conheco_cancelo_de_oficio' && !e.autos.some((a) => a.cancelar))
     faltas.push('Marque os autos cancelados.');
   if (!e.junta.trim()) faltas.push('Informe a junta.');
