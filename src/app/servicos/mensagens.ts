@@ -1,9 +1,16 @@
 import { ErroDaApi } from './api-relator.service';
+import { ehVersaoAntiga } from './modulos';
 
 /** Mensagem para a tela, a partir de um erro da API ou de leitura local. */
 export function mensagemDeErro(erro: unknown): string {
   if (erro instanceof ErroDaApi) {
     return erro.message;
+  }
+  if (ehVersaoAntiga(erro)) {
+    return (
+      'O site foi atualizado depois que esta página foi aberta. Copie o que precisar e recarregue ' +
+      'a página (Ctrl+Shift+R).'
+    );
   }
   return erro instanceof Error && erro.message
     ? erro.message
