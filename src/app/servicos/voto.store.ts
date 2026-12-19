@@ -27,7 +27,7 @@ import {
 import { escreverArgumentos, lerArgumentos } from '../dominio/argumentos';
 import { Prorrogacao, calcularProrrogacao, ehAutoDeNotificacao } from '../dominio/prorrogacao';
 import { mascarar } from '../dominio/mascara';
-import { cienciaComum, consideracoesDosAutos } from '../dominio/sif';
+import { cienciaComum, consideracoesDosAutos, fiscaisDosAutos } from '../dominio/sif';
 import {
   AutoDoSif,
   AutoLido,
@@ -133,7 +133,9 @@ export class VotoStore {
   /** Conta os pedidos de procurar trechos a ocultar nas considerações (ao colar ou ao vir do SIF). */
   readonly pedidosDeSugestao = signal(0);
   /** O que veio do SIF na última busca: só isso é substituído numa nova busca, nunca o digitado. */
-  private ultimoDoSif = { consideracoes: '', ciencia: '' };
+  private ultimoDoSif = { consideracoes: '', ciencia: '', fiscal: '' };
+  /** O fiscal da vistoria, citado no voto ("após ação realizada pelo(a) fiscal ..."). */
+  readonly fiscal = signal('');
   readonly trechos = signal<TrechoEmRevisao[]>([]);
   readonly defesa = signal('');
   readonly defesaDoPdf = signal('');
@@ -289,6 +291,7 @@ export class VotoStore {
         periodo: this.prorrogacoes().get(a.id) ?? null,
       })),
       consideracoes: this.consideracoes(),
+      fiscal: this.fiscal(),
       argumentos: this.argumentos(),
       prazo,
       legitimidade: this.situacaoLegitimidade(),
@@ -406,6 +409,13 @@ export class VotoStore {
       }
     }
 
+    // Antes das considerações: o nome do fiscal não entra nas sugestões de ocultar.
+    const fiscal = fiscaisDosAutos(resultados);
+    if (fiscal && (!this.fiscal().trim() || this.fiscal() === this.ultimoDoSif.fiscal)) {
+      this.fiscal.set(fiscal);
+      this.ultimoDoSif.fiscal = fiscal;
+    }
+
     // Já mascaradas (CPF, telefone, e-mail), como ao colar.
     const consideracoes = mascarar(consideracoesDosAutos(resultados));
     const atual = this.consideracoes().trim();
@@ -435,6 +445,8 @@ export class VotoStore {
       const vistos = new Set(atuais.map((t) => t.trecho));
       const novos: TrechoEmRevisao[] = [];
       for (const { trecho, motivo } of sugestoes) {
+        // O fiscal é citado no voto: o nome dele não é sugerido para ocultar.
+        if (motivo === 'fiscal' && this.ehOFiscal(trecho)) continue;
         if (trecho.trim() && !vistos.has(trecho)) {
           vistos.add(trecho);
           novos.push({ id: this.novoId(), trecho, motivo, estado: 'pendente' });
@@ -442,6 +454,20 @@ export class VotoStore {
       }
       return [...atuais, ...novos];
     });
+  }
+
+  private ehOFiscal(trecho: string): boolean {
+    const normal = (t: string) =>
+      t
+        .normalize('NFD')
+        .replace(/\p{M}/gu, '')
+        .toLowerCase()
+        .replace(/\b(a|o)?\s*fiscal\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const fiscal = normal(this.fiscal());
+    const nome = normal(trecho);
+    return fiscal !== '' && nome !== '' && fiscal.includes(nome);
   }
 
   decidirTrecho(id: number, estado: TrechoEmRevisao['estado'], trecho?: string): void {

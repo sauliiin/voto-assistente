@@ -56,6 +56,7 @@ const ENTRADA: EntradaDoVoto = {
   relator: 'Relatora de Teste',
   autos: AUTOS,
   consideracoes: 'Lote com mato alto.\n\nLavrados os autos.',
+  fiscal: ' JOANA  PEREIRA LIMA ',
   argumentos: ['Que já limpou o lote', 'Requer o cancelamento;'],
   prazo: PRAZO,
   legitimidade: 'legitima',
@@ -201,6 +202,7 @@ describe('dados do template e pendências', () => {
         { romano: 'II', numero: '20260000002AN', infracao: 'DEIXAR DE LIMPAR.' },
       ],
       consideracoes: [{ texto: 'Lote com mato alto.' }, { texto: 'Lavrados os autos.' }],
+      fiscal: 'JOANA PEREIRA LIMA',
       argumentos: [
         { n: 1, texto: 'Que já limpou o lote;' },
         { n: 2, texto: 'Requer o cancelamento.' },
@@ -233,6 +235,12 @@ describe('dados do template e pendências', () => {
       'O dispositivo não combina com a admissibilidade da defesa.',
       'Marque, em cada auto deferido, o cancelamento ou os dias de prorrogação.',
     ]);
+  });
+});
+
+describe('fiscal no voto', () => {
+  it('sem o nome, o voto sai com XXXXXX para o relator preencher', () => {
+    expect(dadosDoTemplate({ ...ENTRADA, fiscal: '  ' })['fiscal']).toBe('XXXXXX');
   });
 });
 

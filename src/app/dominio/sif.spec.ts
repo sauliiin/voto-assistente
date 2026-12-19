@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { FORMATO_DO_NUMERO, numeroValido, numerosDeAuto } from './cabecalho';
-import { AutoDoSifResumo, cienciaComum, consideracoesDosAutos } from './sif';
+import { AutoDoSifResumo, cienciaComum, consideracoesDosAutos, fiscaisDosAutos } from './sif';
 
 const BASE: AutoDoSifResumo = {
   numero: '20260000001AT',
@@ -78,5 +78,28 @@ describe('cienciaComum', () => {
       ]),
     ).toBeNull();
     expect(cienciaComum([BASE])).toBeNull();
+  });
+});
+
+describe('fiscaisDosAutos', () => {
+  it('sem repetir o mesmo fiscal', () => {
+    expect(
+      fiscaisDosAutos([
+        { ...BASE, fiscal: 'JOANA PEREIRA LIMA' },
+        { ...BASE, fiscal: 'JOANA  PEREIRA LIMA' },
+        { ...BASE, fiscal: null },
+      ]),
+    ).toBe('JOANA PEREIRA LIMA');
+  });
+
+  it('fiscais diferentes, em lista', () => {
+    expect(
+      fiscaisDosAutos([
+        { ...BASE, fiscal: 'JOANA PEREIRA LIMA' },
+        { ...BASE, fiscal: 'PAULO MENDES ROCHA' },
+        { ...BASE, fiscal: 'ANA SOUZA' },
+      ]),
+    ).toBe('JOANA PEREIRA LIMA, PAULO MENDES ROCHA e ANA SOUZA');
+    expect(fiscaisDosAutos([BASE])).toBe('');
   });
 });

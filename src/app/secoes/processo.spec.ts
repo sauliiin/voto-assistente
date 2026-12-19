@@ -29,6 +29,7 @@ const NOVO: AutoDoSif = {
   },
   consideracoes_fiscais: 'Constatou-se obra sem alvará. Contato: (31) 99999-8888.',
   trechos_sugeridos: [],
+  fiscal: 'JOAO FICTICIO LIMA',
   data_ciencia: '2026-11-05',
   forma_ciencia: 'Publicado',
   erro: null,
@@ -50,8 +51,14 @@ const LEGADO: AutoDoSif = {
     prazo_defesa_dias: 45,
     prazo_cumprimento_dias: 90,
   },
-  consideracoes_fiscais: 'Foi realizada diligência no imóvel. Fiscal XXXXXX. Denúncia de Fulano.',
-  trechos_sugeridos: [{ trecho: 'Fulano', motivo: 'denunciante' }],
+  consideracoes_fiscais:
+    'Foi realizada diligência no imóvel pela fiscal Maria Ficticia. Denúncia de Fulano.',
+  trechos_sugeridos: [
+    { trecho: 'Fulano', motivo: 'denunciante' },
+    // O fiscal é citado no voto: a sugestão de ocultar o nome dele é descartada.
+    { trecho: 'Maria Ficticia', motivo: 'fiscal' },
+  ],
+  fiscal: 'MARIA FICTICIA SOUZA',
   data_ciencia: '2026-05-21',
   forma_ciencia: 'Publicado',
   erro: null,
@@ -158,6 +165,8 @@ describe('SecaoProcesso', () => {
     // Seção 3: as considerações, já mascaradas, e o pedido de procurar trechos a ocultar.
     expect(store.consideracoes()).toBe('Constatou-se obra sem alvará. Contato: [TELEFONE].');
     expect(store.pedidosDeSugestao()).toBe(1);
+    // O fiscal do Relatório de Vistoria, citado no voto.
+    expect(store.fiscal()).toBe('JOAO FICTICIO LIMA');
     // Seção 5: a ciência registrada no SIF.
     expect(store.ciencia()).toBe('2026-11-05');
     expect(raiz.textContent).toContain('ciência 05/11/2026 (Publicado)');
@@ -185,10 +194,12 @@ describe('SecaoProcesso', () => {
     // Vistorias diferentes: as duas, cada uma com o auto.
     expect(store.consideracoes()).toBe(
       'Auto nº 20260000001AT:\nConstatou-se obra sem alvará. Contato: [TELEFONE].\n\n' +
-        'Auto nº 20260000002AN:\nFoi realizada diligência no imóvel. Fiscal XXXXXX. Denúncia de Fulano.',
+        'Auto nº 20260000002AN:\nFoi realizada diligência no imóvel pela fiscal Maria Ficticia. Denúncia de Fulano.',
     );
     // O contato do denunciante do Relatório de Vistoria vira sugestão para o relator decidir.
     expect(store.trechos().map((t) => [t.trecho, t.estado])).toEqual([['Fulano', 'pendente']]);
+    // Fiscais diferentes: os dois.
+    expect(store.fiscal()).toBe('JOAO FICTICIO LIMA e MARIA FICTICIA SOUZA');
     // Ciências diferentes: o relator informa.
     expect(store.ciencia()).toBe('');
     expect(raiz.textContent).toContain('datas de ciência diferentes');
@@ -200,6 +211,7 @@ describe('SecaoProcesso', () => {
     store.alterarAuto(store.autos()[0].id, { numero: '20260000001at', cancelar: true });
     store.consideracoes.set('Texto digitado pelo relator.');
     store.ciencia.set('2026-11-10');
+    store.fiscal.set('NOME DIGITADO');
     await colar('cancelamento do auto n° 20260000001AT');
     botao()!.click();
     await responder({ autos: [NOVO] });
@@ -212,6 +224,7 @@ describe('SecaoProcesso', () => {
     });
     expect(store.consideracoes()).toBe('Texto digitado pelo relator.');
     expect(store.ciencia()).toBe('2026-11-10');
+    expect(store.fiscal()).toBe('NOME DIGITADO');
     expect(raiz.textContent).toContain('foram mantidas');
   });
 

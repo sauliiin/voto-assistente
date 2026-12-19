@@ -38,6 +38,8 @@ export interface EntradaDoVoto {
   relator: string;
   autos: AutoDoVoto[];
   consideracoes: string;
+  /** O fiscal da vistoria; vazio, o voto sai com "XXXXXX" para o relator preencher. */
+  fiscal: string;
   argumentos: string[];
   prazo: ConclusaoPrazo;
   legitimidade: SituacaoLegitimidade;
@@ -288,6 +290,7 @@ export function dadosDoTemplate(e: EntradaDoVoto): Record<string, unknown> {
       infracao: a.infracao.trim(),
     })),
     dataLavratura: enumerar(datas.sort().map(formatarData)) || '__/__/____',
+    fiscal: e.fiscal.replace(/\s+/g, ' ').trim() || 'XXXXXX',
     consideracoes: e.consideracoes
       .split(/\n\s*\n/)
       .map((p) => p.replace(/\s+/g, ' ').trim())

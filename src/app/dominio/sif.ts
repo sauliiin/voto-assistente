@@ -11,6 +11,8 @@ export interface AutoDoSifResumo {
   consideracoes_fiscais: string | null;
   data_ciencia: string | null;
   forma_ciencia: string | null;
+  /** Fiscal responsável, do Relatório de Vistoria. */
+  fiscal?: string | null;
   erro: string | null;
 }
 
@@ -37,4 +39,14 @@ export function cienciaComum(autos: AutoDoSifResumo[]): DataIso | null {
     autos.map((a) => a.data_ciencia).filter((d): d is string => !!d && ehDataIso(d)),
   );
   return datas.size === 1 ? ([...datas][0] as DataIso) : null;
+}
+
+/** Os fiscais dos autos, sem repetir: "A" ou "A e B". */
+export function fiscaisDosAutos(autos: AutoDoSifResumo[]): string {
+  const nomes = [
+    ...new Set(autos.map((a) => a.fiscal?.replace(/\s+/g, ' ').trim()).filter(Boolean)),
+  ];
+  return nomes.length <= 1
+    ? (nomes[0] ?? '')
+    : `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}`;
 }

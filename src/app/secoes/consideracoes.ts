@@ -32,6 +32,15 @@ const MOTIVOS: Record<MotivoOcultar, string> = {
         <h2 id="titulo-consideracoes">Considerações fiscais</h2>
       </header>
       <label class="campo">
+        Fiscal responsável pela vistoria (citado no voto)
+        <input
+          type="text"
+          placeholder="Nome do fiscal; vazio, o voto sai com XXXXXX"
+          [value]="store.fiscal()"
+          (input)="store.fiscal.set(valor($event))"
+        />
+      </label>
+      <label class="campo">
         {{
           acesso.buscaNoSif()
             ? 'Considerações fiscais (vêm do SIF; pode colar ou corrigir)'
